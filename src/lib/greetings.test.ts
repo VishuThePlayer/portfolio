@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GREETINGS } from "./greetings";
+import { GREETINGS, SHORT_GREETINGS } from "./greetings";
 
 const RIGHT_TO_LEFT_SCRIPTS = ["Arab", "Hebr"];
 const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
@@ -52,3 +52,18 @@ describe("the greetings", () => {
     });
   });
 });
+
+describe("the short version's greetings", () => {
+  it("are few, and start with the first greeting and end with the last", () => {
+    expect(SHORT_GREETINGS.length).toBeGreaterThanOrEqual(3);
+    expect(SHORT_GREETINGS.length).toBeLessThanOrEqual(4);
+    expect(SHORT_GREETINGS[0]).toBe(0);
+    expect(SHORT_GREETINGS.at(-1)).toBe(GREETINGS.length - 1);
+  });
+
+  it("are in playing order and all read left to right, so the dot never has to cross over", () => {
+    expect([...SHORT_GREETINGS].sort((a, b) => a - b)).toEqual([...SHORT_GREETINGS]);
+    SHORT_GREETINGS.forEach((index) => expect(GREETINGS[index].dir).toBeUndefined());
+  });
+});
+

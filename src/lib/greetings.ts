@@ -21,6 +21,8 @@ export type Greeting = {
   dir?: "rtl";
   /** Absent for Latin scripts, which use the site's serif italic. */
   setting?: TypeSetting;
+  /** Played in the short version, for returning visitors. */
+  short?: true;
 };
 
 // The site's web fonts are Latin-only, and next/font has no way to subset a font down to a few
@@ -44,13 +46,17 @@ const SETTINGS = {
 } as const satisfies Record<string, TypeSetting>;
 
 export const GREETINGS: readonly Greeting[] = [
-  { text: "Hello", language: "English", lang: "en" },
-  { text: "你好", language: "Chinese", lang: "zh-Hans", setting: SETTINGS.chinese },
+  { text: "Hello", language: "English", lang: "en", short: true },
+  { text: "你好", language: "Chinese", lang: "zh-Hans", setting: SETTINGS.chinese, short: true },
   { text: "Bonjour", language: "French", lang: "fr" },
-  { text: "こんにちは", language: "Japanese", lang: "ja", setting: SETTINGS.japanese },
+  { text: "こんにちは", language: "Japanese", lang: "ja", setting: SETTINGS.japanese, short: true },
   { text: "Hola", language: "Spanish", lang: "es" },
   { text: "مرحبا", language: "Arabic", lang: "ar", dir: "rtl", setting: SETTINGS.arabic },
   { text: "Привет", language: "Russian", lang: "ru", setting: SETTINGS.cyrillic },
   { text: "안녕하세요", language: "Korean", lang: "ko", setting: SETTINGS.korean },
-  { text: "नमस्ते", language: "Hindi", lang: "hi", setting: SETTINGS.devanagari },
+  { text: "नमस्ते", language: "Hindi", lang: "hi", setting: SETTINGS.devanagari, short: true },
 ];
+
+// Which greetings the short version plays. They are picked by hand, left to right, because the short
+// version moves fast and the dot crossing to and from a right-to-left word reads as a jolt there.
+export const SHORT_GREETINGS: readonly number[] = GREETINGS.flatMap((greeting, index) => (greeting.short ? [index] : []));

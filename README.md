@@ -63,7 +63,8 @@ and the name and the dot glide into place on the page, which has been loaded und
   is in `src/lib/intro-schedule.ts`.
 - Plays on the home page only, once per browser tab. Refreshing the same tab doesn't replay it; a new tab does.
 - The first visit from a browser gets the full version (every greeting, about 3.4 s before the name starts to
-  glide); later visits get a short one (four greetings, about 1.3 s).
+  glide); later visits get a short one (four hand-picked greetings that all read left to right, about 1.3 s; mark a
+  greeting `short: true` to include it).
 - Any key press, click, scroll or touch skips it. Visitors who ask for reduced motion never see it.
 - **Replay intro** in the footer and in the Ctrl+K menu plays the full version again.
 - It's decided by a tiny inline script before the first paint (`src/lib/intro-boot.ts`), so the page never
