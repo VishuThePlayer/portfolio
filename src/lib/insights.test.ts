@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { InsightDay } from "../../shared/pulse";
-import { canCompare, formatDay, niceMax, percentChange, shiftDay, sumOf } from "./insights";
+import { canCompare, formatDay, isQuiet, niceMax, percentChange, shiftDay, sumOf } from "./insights";
 
 const week = (start: string): InsightDay[] =>
   Array.from({ length: 7 }, (_, index) => ({ date: shiftDay(start, index), views: index, visitors: 1 }));
@@ -84,3 +84,22 @@ describe("formatDay", () => {
     expect(formatDay("2026-12-09", "long")).toBe("9 December 2026");
   });
 });
+
+describe("isQuiet", () => {
+  const days = week("2026-12-03"); // 1 visitor a day, so 7 in the week
+
+  it("is quiet below the threshold", () => {
+    expect(isQuiet(days, 30)).toBe(true);
+    expect(isQuiet(days, 8)).toBe(true);
+  });
+
+  it("is not quiet once visitors reach the threshold", () => {
+    expect(isQuiet(days, 7)).toBe(false);
+    expect(isQuiet(days, 1)).toBe(false);
+  });
+
+  it("a threshold of 0 never hides the chart", () => {
+    expect(isQuiet([], 0)).toBe(false);
+  });
+});
+
