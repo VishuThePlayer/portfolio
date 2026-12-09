@@ -6,10 +6,10 @@
 :root {
   --background: #fafaf9;
   --foreground: #0c0a09;
-  --muted: #78716c;
+  --muted: #57534e;
   --subtle: #f0efed;
   --border: #e7e5e4;
-  --accent: #059669;
+  --accent: #047857;
 }
 
 .dark {
@@ -17,7 +17,7 @@
   --foreground: #f5f5f4;
   --muted: #a8a29e;
   --subtle: #171615;
-  --border: rgb(255 255 255 / 0.09);
+  --border: rgb(255 255 255 / 0.12);
   --accent: #34d399;
 }
 
@@ -32,8 +32,10 @@
   --font-sans: var(--font-geist-sans);
   --font-serif: var(--font-fraunces);
   --font-mono: var(--font-geist-mono);
+  --font-hand: var(--font-caveat);
 
-  --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee: marquee 50s linear infinite;
+  --animate-marquee-reverse: marquee 60s linear infinite reverse;
 }
 
 @keyframes marquee {
@@ -60,7 +62,29 @@ body {
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee {
+  .animate-marquee,
+  .animate-marquee-reverse {
     animation: none;
+  }
+}
+
+/* Banner pipeline drawing: dashed edges that flow toward the right. */
+@keyframes flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+.pipeline-edge {
+  stroke-dasharray: 2 6;
+  animation: flow 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipeline-edge {
+    animation: none;
+  }
+  .pipeline-packet {
+    display: none;
   }
 }

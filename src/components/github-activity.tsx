@@ -11,9 +11,9 @@ const API = "https://github-contributions-api.jogruber.de/v4";
 
 const levelClass: Record<Day["level"], string> = {
   0: "bg-subtle",
-  1: "bg-accent/25",
-  2: "bg-accent/50",
-  3: "bg-accent/75",
+  1: "bg-accent/35",
+  2: "bg-accent/55",
+  3: "bg-accent/80",
   4: "bg-accent",
 };
 
@@ -44,20 +44,19 @@ export function GithubActivity({ username }: { username: string }) {
 
   return (
     <div>
-      <div className="overflow-x-auto pb-2">
-        <div className="flex w-max gap-[3px]" role="img" aria-label="GitHub contributions over the last year">
-          {(activity?.weeks ?? placeholderWeeks).map((week, weekIndex) => (
-            <div key={weekIndex} className="flex flex-col gap-[3px]">
-              {week.map((day) => (
-                <span
-                  key={day.date}
-                  title={activity ? `${day.count} contributions on ${day.date}` : undefined}
-                  className={`size-[9px] rounded-[2px] ${levelClass[day.level]} ${activity ? "" : "animate-pulse"}`}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
+      {/* Columns are weeks, rows are weekdays. Cells stretch to fill the width, so nothing overflows. */}
+      <div
+        role="img"
+        aria-label="GitHub contributions over the last year"
+        className="grid w-full auto-cols-fr grid-flow-col grid-rows-7 gap-[3px]"
+      >
+        {(activity?.weeks ?? placeholderWeeks).flat().map((day) => (
+          <span
+            key={day.date}
+            title={activity && !day.date.startsWith("pad") ? `${day.count} contributions on ${day.date}` : undefined}
+            className={`aspect-square rounded-[2px] ${levelClass[day.level]} ${activity ? "" : "animate-pulse"} ${day.date.startsWith("pad") ? "invisible" : ""}`}
+          />
+        ))}
       </div>
       <p className="mt-2 font-mono text-xs text-muted">
         {activity ? `${activity.total} contributions in the last year` : "Loading activity…"}
