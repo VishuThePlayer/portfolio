@@ -9,7 +9,7 @@ export function Dock({ email }: { email: string }) {
   const links = [
     { href: "/#top", label: "Home", icon: House },
     { href: "/#experience", label: "Experience", icon: Briefcase },
-    { href: "/#projects", label: "Projects", icon: FolderGit2 },
+    { href: "/projects", label: "Projects", icon: FolderGit2 },
     { href: `mailto:${email}`, label: "Email", icon: Mail },
   ];
 
