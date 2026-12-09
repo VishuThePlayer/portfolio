@@ -6,6 +6,7 @@ import { ProjectCover } from "@/components/project-cover";
 import { ProjectLinks, StatusBadge } from "@/components/projects";
 import { getProject, getProjects } from "@/lib/content";
 import { renderMarkdown } from "@/lib/markdown";
+import { Page } from "@/components/page";
 
 // Static export: every project page is built ahead of time, and unknown slugs are a 404.
 export const dynamicParams = false;
@@ -33,7 +34,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   };
 
   return (
-    <main className="mx-auto max-w-2xl px-5 pb-36">
+    <Page>
       <PageHeader
         title={project.name}
         intro={project.summary}
@@ -62,6 +63,6 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       <article className="prose mt-10" dangerouslySetInnerHTML={{ __html: html }} />
 
       <PrevNext previous={neighbour(-1)} next={neighbour(1)} />
-    </main>
+    </Page>
   );
 }

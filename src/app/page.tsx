@@ -12,6 +12,7 @@ import { StackMarquee } from "@/components/stack-marquee";
 import { Toolbox } from "@/components/toolbox";
 import { getPosts, getProjects, getSite, getUses } from "@/lib/content";
 import type { SectionId } from "@/lib/content/schema";
+import { Page } from "@/components/page";
 
 // Which component renders each home section. A section with no renderer yet, or one that returns
 // null because it has nothing to show, is skipped, and the numbering closes the gap.
@@ -61,14 +62,14 @@ export default function Home() {
     .filter((section) => section.content !== null);
 
   return (
-    <main id="top" className="mx-auto max-w-2xl px-5 pb-36">
+    <Page id="top">
       <Hero />
       {visible.map((section, index) => (
         <Section key={section.id} id={section.id} index={index + 1} title={section.title}>
           {section.content}
         </Section>
       ))}
-    </main>
+    </Page>
   );
 }
 

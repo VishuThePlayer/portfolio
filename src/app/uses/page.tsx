@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { getUses } from "@/lib/content";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = {
   title: "Uses",
@@ -12,7 +13,7 @@ export default function UsesPage() {
   const { groups } = getUses();
 
   return (
-    <main className="mx-auto max-w-2xl px-5 pb-36">
+    <Page>
       <PageHeader title="Uses" intro="The editor, tools and services I use to build and run things." />
 
       {groups.map((group) => (
@@ -36,6 +37,6 @@ export default function UsesPage() {
           </ul>
         </section>
       ))}
-    </main>
+    </Page>
   );
 }

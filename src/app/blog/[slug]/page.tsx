@@ -6,6 +6,7 @@ import { PrevNext } from "@/components/prev-next";
 import { ReadingProgress } from "@/components/reading-progress";
 import { getPost, getPosts } from "@/lib/content";
 import { renderMarkdown, type Heading } from "@/lib/markdown";
+import { Page } from "@/components/page";
 
 // Static export: every post is built ahead of time, and unknown slugs are a 404.
 export const dynamicParams = false;
@@ -44,7 +45,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   };
 
   return (
-    <main className="mx-auto max-w-2xl px-5 pb-36">
+    <Page>
       <ReadingProgress />
       <PageHeader
         title={post.title}
@@ -64,7 +65,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       <article className="prose" dangerouslySetInnerHTML={{ __html: html }} />
 
       <PrevNext previous={neighbour(1)} next={neighbour(-1)} />
-    </main>
+    </Page>
   );
 }
 

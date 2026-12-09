@@ -5,6 +5,7 @@ import { Education } from "@/components/education";
 import { Experience } from "@/components/experience";
 import { PageHeader } from "@/components/page-header";
 import { getSite } from "@/lib/content";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -15,7 +16,7 @@ export default function WorkPage() {
   const { resumeUrl } = getSite().profile;
 
   return (
-    <main className="mx-auto max-w-2xl px-5 pb-36">
+    <Page>
       <PageHeader title="Work" intro="Where I've worked and what I did there." />
 
       <Block title="Experience">
@@ -44,7 +45,7 @@ export default function WorkPage() {
           />
         </Block>
       )}
-    </main>
+    </Page>
   );
 }
 
