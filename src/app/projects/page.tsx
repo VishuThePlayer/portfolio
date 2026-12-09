@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { ProjectGrid } from "@/components/projects";
 import { getProjects } from "@/lib/content";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -10,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <main className="mx-auto max-w-2xl px-5 pb-36">
+    <Page>
       <PageHeader title="Projects" intro="Things I've built and shipped. Open one for how it works." />
       <ProjectGrid projects={getProjects()} />
-    </main>
+    </Page>
   );
 }

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { PostList } from "@/components/post-list";
 import { getPosts } from "@/lib/content";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = {
   title: "Writing",
@@ -14,7 +15,7 @@ export default function BlogPage() {
   const posts = getPosts();
 
   return (
-    <main className="mx-auto max-w-2xl px-5 pb-36">
+    <Page>
       <PageHeader
         title="Writing"
         intro={
@@ -33,6 +34,6 @@ export default function BlogPage() {
           Nothing published yet. The first post is on its way.
         </p>
       )}
-    </main>
+    </Page>
   );
 }
