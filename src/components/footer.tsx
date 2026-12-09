@@ -16,6 +16,7 @@ export function Footer() {
         <a
           href={`mailto:${profile.email}`}
           data-click-sound
+          data-cursor-label="Say hi"
           className="group mt-2 inline-flex items-center gap-2 font-serif text-4xl italic sm:text-5xl"
         >
           Let&apos;s talk

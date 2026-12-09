@@ -104,6 +104,7 @@ function SocialLinks({ socials }: { socials: Social[] }) {
               rel="noreferrer"
               aria-label={social.label}
               title={social.label}
+              data-cursor="hidden"
               className={`${iconButton} size-9`}
             >
               <SocialIcon name={social.name} />
