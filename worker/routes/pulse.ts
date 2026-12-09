@@ -5,8 +5,8 @@ import type { Env } from "../env";
 import { readInsights, recordVisit } from "../lib/analytics";
 import { isBot } from "../lib/visitor";
 
-// Letters, digits, dashes, underscores and slashes only; no query strings or odd characters.
-const BodySchema = z.object({ path: z.string().max(100).regex(/^\/[a-zA-Z0-9\-_/]*$/) });
+// Letters, digits, dots, dashes, underscores and slashes only; no query strings or odd characters.
+const BodySchema = z.object({ path: z.string().max(100).regex(/^\/[a-zA-Z0-9.\-_/]*$/) });
 
 export const pulse = new Hono<{ Bindings: Env }>();
 
