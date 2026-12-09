@@ -1,27 +1,67 @@
 # Portfolio
 
-Personal site built with Next.js 16 (static export), React 19, Tailwind CSS v4 and Motion.
+Personal site built with Next.js 16 (static export), React 19, Tailwind CSS v4 and Motion, with a small
+API on a Cloudflare Worker (Hono + D1) for the live parts.
 
 ## Edit the content
-Everything the site says lives in `src/content/profile.ts`: bio, links, stack, experience, projects.
-Colours and fonts are at the top of `src/app/globals.css` and in `src/app/layout.tsx`.
+Everything the site says lives in `content/`. See [`content/README.md`](content/README.md) for the files
+and for how to write a blog post. Colours, fonts and the page width are in `src/app/globals.css` and
+`src/app/layout.tsx`.
 
 ## Run locally
+
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev          # the site, http://localhost:3000
 ```
+
+### The API (visit counts and, later, the contact form)
+The API runs in Cloudflare's local simulator, so nothing is deployed and no account or login is needed.
+
+```bash
+cp .dev.vars.example .dev.vars   # once; put any random string as HASH_SECRET
+npm run db:migrate               # once, and again after adding a file to worker/migrations/
+npm run api                      # http://localhost:8795
+```
+
+Try it:
+
+```bash
+curl http://localhost:8795/api/health
+curl -X POST http://localhost:8795/api/pulse -H 'content-type: application/json' \
+  -H 'User-Agent: Mozilla/5.0 Chrome/120' -d '{"path":"/"}'
+```
+
+The local database lives in `.wrangler/` (git-ignored). Delete that folder to start from empty.
+
+Port 8795 is arbitrary; change it in the `api` script and `.dev.vars` if something else uses it.
+
+### Checks
+```bash
+npm run typecheck    # the site and the Worker, which need different TypeScript settings
+npm run lint
+npm test
+```
+
+## How visits are counted
+No cookies, and no IP address is stored. A visitor is a keyed hash of their IP and browser that includes
+the day, so the same person looks different tomorrow and can't be followed. Hashes are deleted after two
+days; only daily totals stay. Crawlers are ignored, and so are visitors who send Do Not Track or Global
+Privacy Control. See `worker/lib/visitor.ts` and `worker/lib/analytics.ts`.
 
 ## Build and deploy
-`npm run build` writes a plain static site to `out/`. Any static host can serve it.
+`npm run build` writes the static site to `out/`.
 
-**Cloudflare (recommended, free, commercial use allowed, many sites per account):**
+The API needs a real database before the first deploy (the id in `wrangler.jsonc` is a placeholder for the
+local simulator):
+
 ```bash
-npx wrangler login   # once
-npm run deploy       # builds and uploads out/ using wrangler.jsonc
+npx wrangler login                          # once
+npx wrangler d1 create portfolio            # paste the database_id it prints into wrangler.jsonc
+npx wrangler d1 migrations apply portfolio --remote
+npx wrangler secret put HASH_SECRET         # type any long random string
+npm run deploy                              # builds the site and uploads the site and API
 ```
-Or connect the GitHub repo in the Cloudflare dashboard (Workers & Pages → Create → Import a repository),
-with build command `npm run build` and output directory `out`. Every push to `main` then redeploys.
 
 ## Credits
 The cursor-chasing cat is [oneko.js](https://github.com/adryd325/oneko.js) by adryd (MIT, see `public/oneko/LICENSE`).

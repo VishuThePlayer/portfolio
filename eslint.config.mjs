@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Wrangler's generated bundles and local database.
+    ".wrangler/**",
     // Vendored third-party script (oneko.js), kept as published.
     "public/oneko/**",
   ]),
