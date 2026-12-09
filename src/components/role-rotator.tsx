@@ -1,11 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { frameOutline, SelectionHandles } from "@/components/selection-frame";
 
 const SWAP_EVERY_MS = 2600;
 const BOX_SPRING = { type: "spring", stiffness: 320, damping: 32 } as const;
-const HANDLE_POSITIONS = ["-top-[3px] -left-[3px]", "-top-[3px] -right-[3px]", "-bottom-[3px] -left-[3px]", "-bottom-[3px] -right-[3px]"];
 
 // The changing phrase under the name, framed like a selection in a design tool: a thin accent
 // outline with square handles at the corners. The box springs to the width of each new phrase.
@@ -53,7 +53,8 @@ export function RoleRotator({ phrases }: { phrases: readonly string[] }) {
           initial={false}
           animate={{ width: widths[index] || "auto" }}
           transition={reduceMotion ? { duration: 0 } : BOX_SPRING}
-          className="relative col-start-1 row-start-1 inline-flex justify-self-start px-1.5 whitespace-nowrap text-foreground ring-1 ring-accent"
+          style={{ "--frame-color": "var(--accent)" } as CSSProperties}
+          className={`relative col-start-1 row-start-1 inline-flex justify-self-start px-1.5 whitespace-nowrap text-foreground ${frameOutline}`}
         >
           <span className="min-w-0 overflow-hidden">
             <AnimatePresence mode="wait" initial={false}>
@@ -70,9 +71,7 @@ export function RoleRotator({ phrases }: { phrases: readonly string[] }) {
             </AnimatePresence>
           </span>
 
-          {HANDLE_POSITIONS.map((position) => (
-            <span key={position} className={`absolute size-[5px] bg-background ring-1 ring-accent ${position}`} />
-          ))}
+          <SelectionHandles />
         </motion.span>
       </span>
     </>

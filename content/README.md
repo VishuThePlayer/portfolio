@@ -21,3 +21,5 @@ data that gets imported once.
 - `bannerSrc`: a GIF or video in `public/`, e.g. `/banner.webm`. Empty shows the animated pipeline.
 - `resumeUrl`: put your resume at `public/resume.pdf` (without your phone number), then set `/resume.pdf`.
 - `sections[].enabled`: turn a home section off without deleting anything.
+- `about`: wrap a key word or phrase in double brackets, e.g. `[[paying customers]]`, to underline it and
+  show a coloured selection box on hover. Keep it to a few per paragraph.

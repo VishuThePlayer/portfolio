@@ -1,5 +1,6 @@
 import { FileText } from "lucide-react";
 import { Banner } from "@/components/banner";
+import { HighlightedText } from "@/components/highlighted-text";
 import { iconButton } from "@/components/icon-button";
 import { RoleRotator } from "@/components/role-rotator";
 import { Scribble } from "@/components/scribble";
@@ -26,7 +27,9 @@ export function Hero() {
 
       <div className="mt-6 space-y-4 leading-relaxed text-muted">
         {profile.about.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
+          <p key={paragraph}>
+            <HighlightedText text={paragraph} />
+          </p>
         ))}
       </div>
 
