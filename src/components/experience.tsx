@@ -1,6 +1,8 @@
-import { experience } from "@/content/profile";
+import { getExperience } from "@/lib/content";
 
 export function Experience() {
+  const experience = getExperience();
+
   return (
     <ol className="space-y-10">
       {experience.map((job) => (

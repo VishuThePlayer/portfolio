@@ -3,15 +3,18 @@ import { Banner } from "@/components/banner";
 import { RoleRotator } from "@/components/role-rotator";
 import { Scribble } from "@/components/scribble";
 import { SocialIcon } from "@/components/social-icon";
-import { profile, socials } from "@/content/profile";
+import { getSite } from "@/lib/content";
+import type { Profile, Social } from "@/lib/content/schema";
 
 export function Hero() {
+  const { profile, socials } = getSite();
+
   return (
     <header className="pt-4 pb-10 sm:pt-6">
-      <Banner />
+      <Banner bannerSrc={profile.bannerSrc} />
 
       <div className="relative -mt-10 flex items-end justify-between px-4 sm:-mt-12">
-        <Avatar />
+        <Avatar profile={profile} />
         {profile.available && <AvailableBadge />}
       </div>
 
@@ -43,13 +46,13 @@ export function Hero() {
             Resume
           </a>
         )}
-        <SocialLinks />
+        <SocialLinks socials={socials} />
       </div>
     </header>
   );
 }
 
-function Avatar() {
+function Avatar({ profile }: { profile: Profile }) {
   const initials = profile.name
     .split(" ")
     .map((part) => part[0])
@@ -82,7 +85,7 @@ function AvailableBadge() {
   );
 }
 
-function SocialLinks() {
+function SocialLinks({ socials }: { socials: Social[] }) {
   return (
     <ul className="ml-1 flex items-center gap-1">
       {socials

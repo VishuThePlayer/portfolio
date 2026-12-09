@@ -1,6 +1,6 @@
 import { Mail } from "lucide-react";
 import { siCodeforces, siGithub, siLeetcode, siX } from "simple-icons";
-import type { SocialName } from "@/content/profile";
+import type { SocialName } from "@/lib/content/schema";
 
 const brandPaths = {
   github: siGithub.path,

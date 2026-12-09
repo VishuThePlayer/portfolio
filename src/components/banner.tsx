@@ -1,12 +1,10 @@
-import { profile } from "@/content/profile";
-
-// The hero cover. Shows your own GIF/video when `profile.bannerSrc` is set, otherwise an animated
+// The hero cover. Shows your own GIF/video when `bannerSrc` is set, otherwise an animated
 // drawing of a request pipeline (client → gateway → Kafka → consumers → stores). Pure SVG + CSS,
 // so it costs no JavaScript and follows the theme colours.
-export function Banner() {
+export function Banner({ bannerSrc }: { bannerSrc: string }) {
   return (
     <div className="relative aspect-[3/1] overflow-hidden rounded-2xl border border-border bg-subtle sm:aspect-[16/5]">
-      {profile.bannerSrc ? <BannerMedia src={profile.bannerSrc} /> : <Pipeline />}
+      {bannerSrc ? <BannerMedia src={bannerSrc} /> : <Pipeline />}
     </div>
   );
 }

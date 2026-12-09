@@ -1,0 +1,22 @@
+{
+  "toolbox": ["Cursor", "Git", "GitHub", "Docker", "Postman", "Grafana"],
+  "groups": [
+    {
+      "title": "Editor and tools",
+      "items": [
+        { "name": "Cursor", "note": "Editor", "href": "https://cursor.com" },
+        { "name": "Git and GitHub", "note": "Version control, pull requests and CI with GitHub Actions", "href": "https://github.com" },
+        { "name": "Docker", "note": "Local services and production deploys", "href": "https://www.docker.com" },
+        { "name": "Postman", "note": "Trying and documenting APIs", "href": "https://www.postman.com" }
+      ]
+    },
+    {
+      "title": "Monitoring",
+      "items": [
+        { "name": "Prometheus", "note": "Metrics", "href": "https://prometheus.io" },
+        { "name": "Grafana", "note": "Dashboards and alerts", "href": "https://grafana.com" },
+        { "name": "Loki", "note": "Logs", "href": "https://grafana.com/oss/loki/" }
+      ]
+    }
+  ]
+}

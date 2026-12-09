@@ -1,0 +1,25 @@
+[
+  {
+    "company": "Zmed Healthcare",
+    "role": "Software Engineer",
+    "period": "Aug 2026 – Present",
+    "place": "Bengaluru · On-site",
+    "points": [
+      "Set up Docker Swarm deployments with an end-to-end CI/CD pipeline for repeatable production releases.",
+      "Built parts of zChats, a real-time healthcare messaging platform with a Kafka-driven engine for critical patient alerts.",
+      "Added Prometheus, Grafana and Loki monitoring, cutting incident detection time by 60%.",
+      "Built a configurable data export platform with scheduled CSV emails, cutting manual reporting by 40%."
+    ]
+  },
+  {
+    "company": "Rootz Tech",
+    "role": "Software Developer",
+    "period": "Dec 2025 – Aug 2026",
+    "place": "Bengaluru · On-site",
+    "points": [
+      "Moved a legacy insurance CRM to hexagonal architecture so the core logic has no database or auth dependencies.",
+      "Built the backend APIs for policies, endorsements, claims and customer management.",
+      "Shipped full-stack CRM features, including reporting dashboards for the operations team."
+    ]
+  }
+]

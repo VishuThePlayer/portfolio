@@ -2,8 +2,11 @@ import { Cloud } from "lucide-react";
 import {
   siApachekafka,
   siCplusplus,
+  siCursor,
   siDocker,
   siExpress,
+  siGit,
+  siGithub,
   siGithubactions,
   siGrafana,
   siMongodb,
@@ -11,6 +14,7 @@ import {
   siNginx,
   siNodedotjs,
   siPostgresql,
+  siPostman,
   siPrometheus,
   siPython,
   siReact,
@@ -38,10 +42,14 @@ const icons: Record<string, SimpleIcon> = {
   Grafana: siGrafana,
   Python: siPython,
   "C++": siCplusplus,
+  Cursor: siCursor,
+  Git: siGit,
+  GitHub: siGithub,
+  Postman: siPostman,
 };
 
 // These brand colours are black or nearly black, so they'd vanish on the dark theme.
-const DARK_BRANDS = new Set(["Express", "Next.js", "Kafka"]);
+const DARK_BRANDS = new Set(["Express", "Next.js", "Kafka", "Cursor", "GitHub"]);
 
 export function TechIcon({ name, className = "size-3.5" }: { name: string; className?: string }) {
   const icon = icons[name];
