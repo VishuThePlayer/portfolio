@@ -53,6 +53,20 @@ the day, so the same person looks different tomorrow and can't be followed. Hash
 days; only daily totals stay. Crawlers are ignored, and so are visitors who send Do Not Track or Global
 Privacy Control. See `worker/lib/visitor.ts` and `worker/lib/analytics.ts`.
 
+## The opening intro
+The home page opens with a short sequence: a trace of the page load the visitor just made (`GET /`, four bars
+with their own real timings, `200 OK`), then the name and a green dot glide into place on the page, which has
+been loaded underneath the whole time.
+
+- Plays on the home page only, once per browser tab. Refreshing the same tab doesn't replay it; a new tab does.
+- The first visit from a browser gets the full version (about 3 s); later visits get a short one (about 1 s).
+- Any key press, click, scroll or touch skips it. Visitors who ask for reduced motion never see it.
+- **Replay intro** in the footer and in the Ctrl+K menu plays the full version again.
+- It's decided by a tiny inline script before the first paint (`src/lib/intro-boot.ts`), so the page never
+  flashes first. If the page's JavaScript never arrives, CSS hides the overlay after 5 seconds.
+- To study the animation in slow motion, raise `TIME_SCALE` at the top of `src/components/intro.tsx` (and the
+  5 s failsafe in `globals.css`), then put them back.
+
 ## When there's little traffic
 Early on most visits are your own, and a chart of a few dots helps nobody. The home page's Insights section
 shows its chart only once the last 7 days have at least `insights.minVisitors` visitors (30 in
