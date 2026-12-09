@@ -91,6 +91,11 @@
       "enabled": true
     },
     {
+      "id": "insights",
+      "title": "Insights",
+      "enabled": true
+    },
+    {
       "id": "writing",
       "title": "Writing",
       "enabled": true

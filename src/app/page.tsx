@@ -5,6 +5,7 @@ import { Education } from "@/components/education";
 import { Experience } from "@/components/experience";
 import { GithubActivity } from "@/components/github-activity";
 import { Hero } from "@/components/hero";
+import { InsightsSummary } from "@/components/insights-summary";
 import { PostList } from "@/components/post-list";
 import { ProjectGrid } from "@/components/projects";
 import { Section } from "@/components/section";
@@ -31,6 +32,7 @@ const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
     </>
   ),
   activity: () => <GithubActivity username={getSite().profile.handle} />,
+  insights: () => <InsightsSummary />,
   writing: () => {
     const posts = getPosts();
     if (!posts.length) return null;

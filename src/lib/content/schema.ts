@@ -12,6 +12,7 @@ export const sectionIds = [
   "experience",
   "projects",
   "activity",
+  "insights",
   "writing",
   "toolbox",
   "education",
