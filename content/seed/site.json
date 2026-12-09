@@ -115,5 +115,8 @@
       "title": "Say hello",
       "enabled": true
     }
-  ]
+  ],
+  "insights": {
+    "minVisitors": 30
+  }
 }

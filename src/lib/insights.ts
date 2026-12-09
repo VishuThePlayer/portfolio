@@ -21,6 +21,13 @@ export function canCompare(days: InsightDay[], since: string | null): boolean {
   return since <= shiftDay(days[0].date, -days.length);
 }
 
+/**
+ * Whether there's too little traffic for a chart to mean anything yet. Visitors are counted per day
+ * per device, so a few visits from the site's owner alone add up quickly; a threshold set well above
+ * that keeps a handful of early visits from being presented as a trend.
+ */
+export const isQuiet = (days: InsightDay[], minVisitors: number): boolean => sumOf(days, "visitors") < minVisitors;
+
 /** Percentage change, rounded; null when there's nothing before to compare against. */
 export function percentChange(current: number, previous: number): number | null {
   if (previous === 0) return null;

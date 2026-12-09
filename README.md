@@ -53,6 +53,12 @@ the day, so the same person looks different tomorrow and can't be followed. Hash
 days; only daily totals stay. Crawlers are ignored, and so are visitors who send Do Not Track or Global
 Privacy Control. See `worker/lib/visitor.ts` and `worker/lib/analytics.ts`.
 
+## When there's little traffic
+Early on most visits are your own, and a chart of a few dots helps nobody. The home page's Insights section
+shows its chart only once the last 7 days have at least `insights.minVisitors` visitors (30 in
+`content/seed/site.json`; 0 always shows it). Below that it says the site is just getting started.
+Everything is still counted, and `/insights` always shows the real numbers.
+
 ## Build and deploy
 `npm run build` writes the static site to `out/`.
 

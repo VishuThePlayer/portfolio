@@ -44,6 +44,10 @@ export const SiteSchema = z.object({
   socials: z.array(z.object({ name: z.enum(socialNames), label: z.string(), href: z.string() })),
   stack: z.array(z.string()),
   sections: z.array(z.object({ id: z.enum(sectionIds), title: z.string(), enabled: z.boolean() })),
+  insights: z.object({
+    /** Visitors needed in the last 7 days before the home page shows the chart. 0 always shows it. */
+    minVisitors: z.number().int().min(0),
+  }),
 });
 
 export const JobSchema = z.object({

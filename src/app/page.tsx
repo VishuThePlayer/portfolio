@@ -32,7 +32,7 @@ const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
     </>
   ),
   activity: () => <GithubActivity username={getSite().profile.handle} />,
-  insights: () => <InsightsSummary />,
+  insights: () => <InsightsSummary minVisitors={getSite().insights.minVisitors} />,
   writing: () => {
     const posts = getPosts();
     if (!posts.length) return null;
