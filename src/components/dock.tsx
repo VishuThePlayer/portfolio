@@ -1,10 +1,13 @@
 "use client";
 
-import { Briefcase, FolderGit2, House, Mail, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { Briefcase, FolderGit2, House, Mail, Moon, PenLine, Sun, Volume2, VolumeX, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { iconButton } from "@/components/icon-button";
+import type { NavPage } from "@/lib/navigation";
 import { isSoundOn, setSoundOn, subscribeToSound } from "@/lib/sound";
 
 const itemClass = `${iconButton} size-10`;
@@ -20,13 +23,19 @@ const useMounted = () =>
     () => false,
   );
 
-export function Dock({ email }: { email: string }) {
-  const links = [
-    { href: "/#top", label: "Home", icon: House },
-    { href: "/#experience", label: "Experience", icon: Briefcase },
-    { href: "/projects", label: "Projects", icon: FolderGit2 },
-    { href: `mailto:${email}`, label: "Email", icon: Mail },
-  ];
+// Pages that get a dock button, and their icons. Other pages are in the footer.
+const dockIcons: Record<string, LucideIcon> = {
+  "/": House,
+  "/projects": FolderGit2,
+  "/blog": PenLine,
+  "/work": Briefcase,
+};
+
+export function Dock({ email, pages }: { email: string; pages: NavPage[] }) {
+  const pathname = usePathname();
+  // "/projects/jarvis/" counts as being on Projects; Home only matches exactly.
+  const isCurrent = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <motion.nav
@@ -36,13 +45,33 @@ export function Dock({ email }: { email: string }) {
       transition={{ delay: 0.3, type: "spring", stiffness: 260, damping: 24 }}
       className="fixed inset-x-0 bottom-5 z-40 mx-auto flex w-fit items-center gap-1 rounded-full border border-border bg-background/70 p-1.5 shadow-lg ring-1 shadow-black/10 ring-black/5 backdrop-blur-md dark:ring-0"
     >
-      {links.map(({ href, label, icon: Icon }) => (
-        <DockItem key={label} label={label}>
-          <a href={href} aria-label={label} data-click-sound className={itemClass}>
-            <Icon className={iconSize} aria-hidden="true" />
-          </a>
-        </DockItem>
-      ))}
+      {pages
+        .filter((page) => dockIcons[page.href])
+        .map((page) => {
+          const Icon = dockIcons[page.href];
+          const current = isCurrent(page.href);
+          return (
+            <DockItem key={page.href} label={page.label}>
+              <Link
+                href={page.href}
+                aria-label={page.label}
+                aria-current={current ? "page" : undefined}
+                data-click-sound
+                className={`${itemClass} ${current ? "text-foreground" : ""}`}
+              >
+                <Icon className={iconSize} aria-hidden="true" />
+                {current && <span aria-hidden="true" className="absolute bottom-1 size-1 rounded-full bg-accent" />}
+              </Link>
+            </DockItem>
+          );
+        })}
+
+      {/* Email is also in the hero and footer, so on narrow phones it gives up its dock spot. */}
+      <DockItem label="Email" className="hidden sm:block">
+        <a href={`mailto:${email}`} aria-label="Email" data-click-sound className={itemClass}>
+          <Mail className={iconSize} aria-hidden="true" />
+        </a>
+      </DockItem>
 
       <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
       <ThemeToggle />
@@ -51,9 +80,9 @@ export function Dock({ email }: { email: string }) {
   );
 }
 
-function DockItem({ label, children }: { label: string; children: ReactNode }) {
+function DockItem({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
-    <motion.div whileTap={{ scale: 0.92 }} title={label}>
+    <motion.div whileTap={{ scale: 0.92 }} title={label} className={className}>
       {children}
     </motion.div>
   );

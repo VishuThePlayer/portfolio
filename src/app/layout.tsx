@@ -4,8 +4,10 @@ import { ThemeProvider } from "next-themes";
 import { ClickSound } from "@/components/click-sound";
 import { CursorDot } from "@/components/cursor-dot";
 import { Dock } from "@/components/dock";
+import { Footer } from "@/components/footer";
 import { Oneko } from "@/components/oneko";
 import { getSite } from "@/lib/content";
+import { getNavPages } from "@/lib/navigation";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -40,7 +42,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh font-sans">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           {children}
-          <Dock email={profile.email} />
+          <Footer />
+          <Dock email={profile.email} pages={getNavPages()} />
           <Oneko />
           <CursorDot />
           <ClickSound />
