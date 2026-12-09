@@ -3,31 +3,12 @@
 import { ArrowUpRight } from "lucide-react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { cursorFor, type Cursor, type CursorKind } from "@/lib/cursor";
 
 const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
-// What the cursor shows depends on what's under it:
-//   dot       plain page
-//   ring      a link or button (outline only, so the text underneath stays readable)
-//   external  a link that leaves the site (ring with an arrow)
-//   label     a card that opens a page; its text comes from data-cursor-label="View"
-//   hidden    elements with their own hover effect, marked data-cursor="hidden"
-export type CursorKind = "dot" | "ring" | "external" | "label" | "hidden";
-export type Cursor = { kind: CursorKind; label?: string };
-
 const SIZE: Record<CursorKind, number> = { dot: 10, ring: 36, external: 40, label: 76, hidden: 0 };
 const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
-
-// Order matters: a link inside a labelled card should show its own ring, not the card's label.
-export function cursorFor(target: EventTarget | null): Cursor {
-  if (!(target instanceof Element)) return { kind: "dot" };
-  if (target.closest("[data-cursor='hidden']")) return { kind: "hidden" };
-  if (target.closest("a[target='_blank']")) return { kind: "external" };
-  const labelled = target.closest<HTMLElement>("[data-cursor-label]");
-  if (labelled) return { kind: "label", label: labelled.dataset.cursorLabel };
-  if (target.closest("a, button, summary")) return { kind: "ring" };
-  return { kind: "dot" };
-}
 
 // The cursor's look, apart from where it is. Also used by the design preview.
 export function CursorShape({ cursor, pressed = false }: { cursor: Cursor; pressed?: boolean }) {

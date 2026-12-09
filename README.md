@@ -71,6 +71,19 @@ and the name and the dot glide into place on the page, which has been loaded und
 - To study the animation in slow motion, raise `TIME_SCALE` at the top of `src/components/intro.tsx` (and the
   5 s failsafe in `globals.css`), then put them back.
 
+## Sounds
+Every click ticks (buttons and links get the full tick, empty page a softer one), and moving the mouse onto
+anything that changes the cursor plays a quieter, different sound: a short rising pip for links, buttons and
+dock icons, two rising notes for links that leave the site, and a lower falling note for cards. All of it is
+synthesised in the browser (`src/lib/sound.ts`), with no audio files.
+
+- The speaker button in the dock mutes everything and remembers the choice. Visitors who ask for reduced
+  motion start muted.
+- Hover sounds stay silent until the visitor has clicked or pressed a key once, because browsers don't allow
+  sound before that, and they're ignored on touch screens.
+- Which sound an element makes follows its cursor kind (`src/lib/cursor.ts`), so adding
+  `data-cursor-label="View"` to a card gives it both the label cursor and the card sound.
+
 ## When there's little traffic
 Early on most visits are your own, and a chart of a few dots helps nobody. The home page's Insights section
 shows its chart only once the last 7 days have at least `insights.minVisitors` visitors (30 in
