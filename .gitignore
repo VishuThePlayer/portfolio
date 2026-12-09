@@ -45,3 +45,6 @@ next-env.d.ts
 
 # private blog drafts (shown only in npm run dev)
 /content/drafts/
+
+# local Worker secrets
+.dev.vars

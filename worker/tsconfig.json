@@ -1,0 +1,15 @@
+{
+  // The Worker runs on Cloudflare, not in a browser, so it gets its own types instead of the site's DOM ones.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["@cloudflare/workers-types"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true
+  },
+  "include": ["./**/*.ts", "../shared/**/*.ts"]
+}

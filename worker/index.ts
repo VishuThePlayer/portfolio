@@ -1,0 +1,28 @@
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import type { Env } from "./env";
+import { pulse } from "./routes/pulse";
+
+// The site's backend. Cloudflare serves the static pages itself and sends only /api/* requests here.
+const app = new Hono<{ Bindings: Env }>();
+
+// Browsers on other origins (the local dev site on :3000) need CORS; the production site is same-origin.
+app.use("/api/*", (c, next) => {
+  const allowed = c.env.ALLOWED_ORIGINS.split(",").map((origin) => origin.trim());
+  return cors({
+    origin: (origin) => (allowed.includes(origin) ? origin : null),
+    allowMethods: ["GET", "POST", "OPTIONS"],
+    allowHeaders: ["Content-Type"],
+  })(c, next);
+});
+
+app.get("/api/health", (c) => c.json({ ok: true }));
+app.route("/api/pulse", pulse);
+
+app.notFound((c) => c.json({ error: "Not found" }, 404));
+app.onError((error, c) => {
+  console.error(error);
+  return c.json({ error: "Something went wrong" }, 500);
+});
+
+export default app;

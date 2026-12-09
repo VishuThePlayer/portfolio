@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local development (`npm run api`). .dev.vars is git-ignored.
+# Any random string works locally; production uses `wrangler secret put HASH_SECRET`.
+HASH_SECRET=change-me
+# Lets the site on localhost:3000 call the local API.
+ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8795
