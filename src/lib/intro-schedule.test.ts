@@ -31,6 +31,12 @@ describe("the short schedule", () => {
   it("plays everything when the list is that short anyway", () => {
     expect(indexes(3, "short")).toEqual([0, 1, 2]);
   });
+
+  it("plays a hand-picked list when given one, in the same rhythm", () => {
+    const beats = greetingSchedule(9, "short", [0, 1, 3, 8]);
+    expect(beats.map((beat) => beat.index)).toEqual([0, 1, 3, 8]);
+    expect(beats.at(-1)!.hold).toBeGreaterThan(beats[1].hold);
+  });
 });
 
 describe("any schedule", () => {

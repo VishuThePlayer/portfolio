@@ -15,17 +15,22 @@ const PACE = {
 
 const SHORT_COUNT = 4;
 
+// `shown` positions spread evenly over a list of `count`, always including the first and the last.
+const evenlySpaced = (count: number, shown: number): number[] =>
+  Array.from({ length: shown }, (_, step) => (shown === 1 ? 0 : Math.round((step * (count - 1)) / (shown - 1))));
+
 /**
- * The full version plays every greeting in order. The short one plays a few, spread evenly across
- * the list, and like the full one always starts on the first and ends on the last.
+ * The full version plays every greeting in order. The short one plays `picked` if it's given, and
+ * otherwise a few spread evenly across the list. Both start on the first and end on the last.
  */
-export function greetingSchedule(count: number, mode: IntroMode): Beat[] {
+export function greetingSchedule(count: number, mode: IntroMode, picked?: readonly number[]): Beat[] {
   const pace = PACE[mode];
-  const shown = mode === "full" ? count : Math.min(count, SHORT_COUNT);
+  const indices =
+    mode === "full" ? evenlySpaced(count, count) : picked && picked.length > 0 ? picked : evenlySpaced(count, Math.min(count, SHORT_COUNT));
+  const shown = indices.length;
   const between = shown - 2;
 
-  return Array.from({ length: shown }, (_, step) => {
-    const index = shown === 1 ? 0 : Math.round((step * (count - 1)) / (shown - 1));
+  return indices.map((index, step) => {
     if (step === shown - 1) return { index, hold: pace.last };
     if (step === 0) return { index, hold: pace.first };
     const progress = between > 1 ? (step - 1) / (between - 1) : 0;
