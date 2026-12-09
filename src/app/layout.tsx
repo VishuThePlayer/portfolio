@@ -6,6 +6,7 @@ import { CommandPalette, type PaletteLink } from "@/components/command-palette";
 import { CursorDot } from "@/components/cursor-dot";
 import { Dock } from "@/components/dock";
 import { Footer } from "@/components/footer";
+import { HoverSound } from "@/components/hover-sound";
 import { InlineScript } from "@/components/inline-script";
 import { Intro } from "@/components/intro";
 import { Oneko } from "@/components/oneko";
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Oneko />
           <CursorDot />
           <ClickSound />
+          <HoverSound />
           <CommandPalette links={paletteLinks} email={profile.email} />
         </ThemeProvider>
       </body>
