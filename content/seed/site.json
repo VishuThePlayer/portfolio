@@ -1,0 +1,114 @@
+{
+  "profile": {
+    "name": "Vitthal Bissa",
+    "handle": "VishuThePlayer",
+    "role": "Software Engineer",
+    "location": "Bengaluru, India",
+    "email": "vishubissa.s@gmail.com",
+    "siteUrl": "https://vishuu.com",
+    "available": true,
+    "headline": "I build backends that stay up and products people pay for.",
+    "roles": [
+      "backends that stay up",
+      "Kafka event pipelines",
+      "an AI API gateway",
+      "deploys you can repeat"
+    ],
+    "avatarUrl": "",
+    "bannerSrc": "",
+    "about": [
+      "Software engineer working mostly in Node.js and TypeScript. I've built healthcare and insurance platforms, deployment pipelines and monitoring, and shipped an AI API gateway that has paying customers.",
+      "Right now I'm at Zmed Healthcare, working on real-time messaging and the operations tooling behind it. Outside work I build AI tools and grind DSA problems."
+    ],
+    "resumeUrl": ""
+  },
+  "socials": [
+    {
+      "name": "github",
+      "label": "GitHub",
+      "href": "https://github.com/VishuThePlayer"
+    },
+    {
+      "name": "linkedin",
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/vitthal-bissa/"
+    },
+    {
+      "name": "leetcode",
+      "label": "LeetCode",
+      "href": "https://leetcode.com/u/vimshu/"
+    },
+    {
+      "name": "codeforces",
+      "label": "Codeforces",
+      "href": "https://codeforces.com/profile/HighSylvie"
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "href": "mailto:vishubissa.s@gmail.com"
+    }
+  ],
+  "stack": [
+    "TypeScript",
+    "Node.js",
+    "Express",
+    "React",
+    "Next.js",
+    "Tailwind CSS",
+    "PostgreSQL",
+    "Redis",
+    "MongoDB",
+    "Kafka",
+    "Docker",
+    "AWS",
+    "Nginx",
+    "GitHub Actions",
+    "Prometheus",
+    "Grafana",
+    "Python",
+    "C++"
+  ],
+  "sections": [
+    {
+      "id": "stack",
+      "title": "Stack",
+      "enabled": true
+    },
+    {
+      "id": "experience",
+      "title": "Experience",
+      "enabled": true
+    },
+    {
+      "id": "projects",
+      "title": "Projects",
+      "enabled": true
+    },
+    {
+      "id": "activity",
+      "title": "On GitHub",
+      "enabled": true
+    },
+    {
+      "id": "writing",
+      "title": "Writing",
+      "enabled": true
+    },
+    {
+      "id": "toolbox",
+      "title": "Toolbox",
+      "enabled": true
+    },
+    {
+      "id": "education",
+      "title": "Education",
+      "enabled": true
+    },
+    {
+      "id": "contact",
+      "title": "Say hello",
+      "enabled": true
+    }
+  ]
+}

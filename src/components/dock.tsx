@@ -4,16 +4,15 @@ import { Briefcase, FolderGit2, House, Mail, Moon, Sun } from "lucide-react";
 import { motion } from "motion/react";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore, type ReactNode } from "react";
-import { profile } from "@/content/profile";
 
-const links = [
-  { href: "#top", label: "Home", icon: House },
-  { href: "#work", label: "Experience", icon: Briefcase },
-  { href: "#projects", label: "Projects", icon: FolderGit2 },
-  { href: `mailto:${profile.email}`, label: "Email", icon: Mail },
-];
+export function Dock({ email }: { email: string }) {
+  const links = [
+    { href: "/#top", label: "Home", icon: House },
+    { href: "/#experience", label: "Experience", icon: Briefcase },
+    { href: "/#projects", label: "Projects", icon: FolderGit2 },
+    { href: `mailto:${email}`, label: "Email", icon: Mail },
+  ];
 
-export function Dock() {
   return (
     <motion.nav
       aria-label="Main"

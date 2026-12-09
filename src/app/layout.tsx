@@ -3,7 +3,7 @@ import { Caveat, Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Dock } from "@/components/dock";
 import { Oneko } from "@/components/oneko";
-import { profile } from "@/content/profile";
+import { getSite } from "@/lib/content";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -16,6 +16,7 @@ const fraunces = Fraunces({
 
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: "600" });
 
+const { profile } = getSite();
 const description = `${profile.role} in ${profile.location}. ${profile.headline}`;
 
 export const metadata: Metadata = {
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh font-sans">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           {children}
-          <Dock />
+          <Dock email={profile.email} />
           <Oneko />
         </ThemeProvider>
       </body>

@@ -1,0 +1,102 @@
+import { z } from "zod";
+
+// The shape of every piece of site content. Loaders validate against these at build time, so a
+// typo in a content file fails the build with a clear message instead of breaking a page.
+// Types only from this file are safe to import into client components.
+
+export const socialNames = ["github", "linkedin", "x", "leetcode", "codeforces", "email"] as const;
+export type SocialName = (typeof socialNames)[number];
+
+export const sectionIds = [
+  "stack",
+  "experience",
+  "projects",
+  "activity",
+  "writing",
+  "toolbox",
+  "education",
+  "contact",
+] as const;
+export type SectionId = (typeof sectionIds)[number];
+
+export const coverNames = ["gateway", "terminal", "jobs"] as const;
+export type CoverName = (typeof coverNames)[number];
+
+export const ProfileSchema = z.object({
+  name: z.string(),
+  handle: z.string(),
+  role: z.string(),
+  location: z.string(),
+  email: z.email(),
+  siteUrl: z.url(),
+  available: z.boolean(),
+  headline: z.string(),
+  roles: z.array(z.string()).min(1),
+  avatarUrl: z.string(),
+  bannerSrc: z.string(),
+  about: z.array(z.string()),
+  resumeUrl: z.string(),
+});
+
+export const SiteSchema = z.object({
+  profile: ProfileSchema,
+  socials: z.array(z.object({ name: z.enum(socialNames), label: z.string(), href: z.string() })),
+  stack: z.array(z.string()),
+  sections: z.array(z.object({ id: z.enum(sectionIds), title: z.string(), enabled: z.boolean() })),
+});
+
+export const JobSchema = z.object({
+  company: z.string(),
+  role: z.string(),
+  period: z.string(),
+  place: z.string(),
+  points: z.array(z.string()),
+});
+
+export const EducationSchema = z.object({
+  school: z.string(),
+  degree: z.string(),
+  period: z.string(),
+  note: z.string(),
+  achievements: z.array(z.string()),
+});
+
+export const UsesSchema = z.object({
+  toolbox: z.array(z.string()),
+  groups: z.array(
+    z.object({
+      title: z.string(),
+      items: z.array(z.object({ name: z.string(), note: z.string(), href: z.url().optional() })),
+    }),
+  ),
+});
+
+// Frontmatter of a project Markdown file. The body below the frontmatter is the case study.
+export const ProjectMetaSchema = z.object({
+  name: z.string(),
+  order: z.number(),
+  cover: z.enum(coverNames),
+  summary: z.string(),
+  tags: z.array(z.string()),
+  live: z.url().optional(),
+  source: z.url().optional(),
+  status: z.string().optional(),
+});
+
+// Frontmatter of a blog post. Drafts show up in `npm run dev` only.
+export const PostMetaSchema = z.object({
+  title: z.string(),
+  summary: z.string(),
+  date: z.coerce.date(),
+  tags: z.array(z.string()).default([]),
+  draft: z.boolean().default(false),
+});
+
+export type Site = z.infer<typeof SiteSchema>;
+export type Profile = Site["profile"];
+export type Social = Site["socials"][number];
+export type Job = z.infer<typeof JobSchema>;
+export type Education = z.infer<typeof EducationSchema>;
+export type Uses = z.infer<typeof UsesSchema>;
+export type Project = z.infer<typeof ProjectMetaSchema> & { slug: string; body: string };
+export type Post = z.infer<typeof PostMetaSchema> & { slug: string; body: string; readingMinutes: number };

@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
+import type { CoverName } from "@/lib/content/schema";
 
 // Hand-built SVG schematics, one per project, drawn on a blueprint grid.
 // Strokes use the theme colours, so the covers work in light and dark mode.
-
-export type CoverName = "gateway" | "terminal" | "jobs";
 
 export function ProjectCover({ name, className = "" }: { name: CoverName; className?: string }) {
   const art = { gateway: <GatewayArt />, terminal: <TerminalArt />, jobs: <JobsArt /> }[name];
