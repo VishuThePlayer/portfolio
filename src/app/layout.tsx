@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Dock } from "@/components/dock";
 import { Oneko } from "@/components/oneko";
@@ -13,6 +13,8 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   style: ["normal", "italic"],
 });
+
+const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: "600" });
 
 const description = `${profile.role} in ${profile.location}. ${profile.headline}`;
 
@@ -30,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} ${caveat.variable} antialiased`}
     >
       <body className="min-h-dvh font-sans">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
