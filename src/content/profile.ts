@@ -1,14 +1,23 @@
 // Everything the site says about you lives in this file. Edit here, not in the components.
 
+import type { CoverName } from "@/components/project-cover";
+
 export const profile = {
   name: "Vitthal Bissa",
   handle: "VishuThePlayer",
   role: "Software Engineer",
   location: "Bengaluru, India",
   email: "vishubissa.s@gmail.com",
-  siteUrl: "https://vitthal.dev", // change to your real domain before deploying
+  siteUrl: "https://vishuu.com",
   available: true,
   headline: "I build backends that stay up and products people pay for.",
+  // Phrases that rotate after "building" under your name.
+  roles: ["backends that stay up", "Kafka event pipelines", "an AI API gateway", "deploys you can repeat"],
+  // Drop a photo in public/ (e.g. public/avatar.jpg) and set this to "/avatar.jpg". Empty shows your initials.
+  avatarUrl: "",
+  // Drop a GIF or video in public/ (e.g. public/banner.webm) and set this to "/banner.webm".
+  // Empty shows the animated pipeline drawing instead.
+  bannerSrc: "",
   about: [
     "Software engineer working mostly in Node.js and TypeScript. I've built healthcare and insurance platforms, deployment pipelines and monitoring, and shipped an AI API gateway that has paying customers.",
     "Right now I'm at Zmed Healthcare, working on real-time messaging and the operations tooling behind it. Outside work I build AI tools and grind DSA problems.",
@@ -22,7 +31,8 @@ export type SocialName = "github" | "linkedin" | "x" | "leetcode" | "codeforces"
 export const socials: { name: SocialName; label: string; href: string }[] = [
   { name: "github", label: "GitHub", href: "https://github.com/VishuThePlayer" },
   { name: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/vitthal-bissa/" },
-  { name: "x", label: "X", href: "https://x.com/" }, // add your X handle
+  // Add your X account here once you have the handle:
+  // { name: "x", label: "X", href: "https://x.com/your_handle" },
   { name: "leetcode", label: "LeetCode", href: "https://leetcode.com/u/vimshu/" },
   { name: "codeforces", label: "Codeforces", href: "https://codeforces.com/profile/HighSylvie" },
   { name: "email", label: "Email", href: "mailto:vishubissa.s@gmail.com" },
@@ -85,6 +95,8 @@ export const experience: Job[] = [
 
 export type Project = {
   name: string;
+  /** Which drawing from components/project-cover.tsx to show on the card. */
+  cover: CoverName;
   summary: string;
   tags: string[];
   live?: string;
@@ -95,6 +107,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     name: "BoltBayAI",
+    cover: "gateway",
     summary:
       "One API for every AI model, with auth, per-customer rate limits in Redis and usage tracking. In production with paying customers.",
     tags: ["TypeScript", "Express", "PostgreSQL", "Redis"],
@@ -102,6 +115,7 @@ export const projects: Project[] = [
   },
   {
     name: "Jarvis",
+    cover: "terminal",
     summary:
       "An AI assistant runtime you can talk to from the terminal, an HTTP API or Telegram, with streaming, long-term memory and tool routing.",
     tags: ["TypeScript", "Node.js", "PostgreSQL", "OpenAI"],
@@ -109,6 +123,7 @@ export const projects: Project[] = [
   },
   {
     name: "Applyer",
+    cover: "jobs",
     summary:
       "A local-first job search agent. It pulls fresh jobs straight from company career systems, scores fit and fills applications in your own browser through a Chrome extension.",
     tags: ["Next.js", "Hono", "Chrome extension", "LLM agents"],
