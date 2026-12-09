@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Education } from "@/components/education";
 import { Experience } from "@/components/experience";
 import { GithubActivity } from "@/components/github-activity";
 import { Hero } from "@/components/hero";
@@ -9,14 +10,19 @@ import { ProjectGrid } from "@/components/projects";
 import { Section } from "@/components/section";
 import { StackMarquee } from "@/components/stack-marquee";
 import { Toolbox } from "@/components/toolbox";
-import { getEducation, getPosts, getProjects, getSite, getUses } from "@/lib/content";
+import { getPosts, getProjects, getSite, getUses } from "@/lib/content";
 import type { SectionId } from "@/lib/content/schema";
 
 // Which component renders each home section. A section with no renderer yet, or one that returns
 // null because it has nothing to show, is skipped, and the numbering closes the gap.
 const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
   stack: () => <StackMarquee />,
-  experience: () => <Experience />,
+  experience: () => (
+    <>
+      <Experience />
+      <SeeAll href="/work" label="Work and resume" />
+    </>
+  ),
   projects: () => (
     <>
       <ProjectGrid projects={getProjects().slice(0, 3)} featureFirst />
@@ -36,9 +42,15 @@ const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
   },
   toolbox: () => {
     const { toolbox } = getUses();
-    return toolbox.length ? <Toolbox names={toolbox} /> : null;
+    if (!toolbox.length) return null;
+    return (
+      <>
+        <Toolbox names={toolbox} />
+        <SeeAll href="/uses" label="Everything I use" />
+      </>
+    );
   },
-  education: () => <EducationBlock />,
+  education: () => <Education />,
   contact: () => <ContactBlock />,
 };
 
@@ -65,27 +77,6 @@ function SeeAll({ href, label }: { href: string; label: string }) {
     <Link href={href} className="mt-5 inline-flex items-center gap-1 font-mono text-xs text-muted transition-colors hover:text-foreground">
       {label} <ArrowRight className="size-3.5" aria-hidden="true" />
     </Link>
-  );
-}
-
-function EducationBlock() {
-  const education = getEducation();
-
-  return (
-    <>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h3 className="font-medium">{education.school}</h3>
-        <p className="font-mono text-xs text-muted">{education.period}</p>
-      </div>
-      <p className="text-sm text-muted">
-        {education.degree} · {education.note}
-      </p>
-      <ul className="mt-4 list-disc space-y-1.5 pl-4 text-sm text-muted marker:text-muted/60">
-        {education.achievements.map((achievement) => (
-          <li key={achievement}>{achievement}</li>
-        ))}
-      </ul>
-    </>
   );
 }
 
