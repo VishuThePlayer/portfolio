@@ -1,0 +1,10 @@
+// Cloudflare Workers static assets: serves the `out/` folder that `next build` produces.
+// Deploy with `npm run deploy` after logging in once with `npx wrangler login`.
+{
+  "name": "portfolio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
