@@ -1,0 +1,9 @@
+# Cloudflare response headers for the static site.
+# Share images are written without a file extension (e.g. /opengraph-image), so the host
+# can't guess their type; tell crawlers like X and LinkedIn they're PNGs.
+/opengraph-image
+  Content-Type: image/png
+/projects/*/opengraph-image
+  Content-Type: image/png
+/blog/*/opengraph-image
+  Content-Type: image/png
