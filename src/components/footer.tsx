@@ -1,6 +1,7 @@
 import { ArrowUpRight, Rss } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ReplayIntroButton } from "@/components/replay-intro-button";
 import { getPosts, getSite } from "@/lib/content";
 import { getNavPages } from "@/lib/navigation";
 
@@ -65,6 +66,9 @@ export function Footer() {
             >
               Source on GitHub
             </a>
+          </li>
+          <li>
+            <ReplayIntroButton />
           </li>
           <li className="text-muted">
             © {new Date().getFullYear()} {profile.name}
