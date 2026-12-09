@@ -1,9 +1,24 @@
 "use client";
 
-import { Briefcase, FolderGit2, House, Mail, Moon, Sun } from "lucide-react";
+import { Briefcase, FolderGit2, House, Mail, Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import { motion } from "motion/react";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore, type ReactNode } from "react";
+import { iconButton } from "@/components/icon-button";
+import { isSoundOn, setSoundOn, subscribeToSound } from "@/lib/sound";
+
+const itemClass = `${iconButton} size-10`;
+const iconSize = "size-[18px]";
+
+// True only after hydration. Theme and sound choices live in the browser, so the server renders a
+// neutral state and the real one appears once mounted, without a hydration mismatch.
+const subscribeNever = () => () => {};
+const useMounted = () =>
+  useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
 
 export function Dock({ email }: { email: string }) {
   const links = [
@@ -23,24 +38,22 @@ export function Dock({ email }: { email: string }) {
     >
       {links.map(({ href, label, icon: Icon }) => (
         <DockItem key={label} label={label}>
-          <a href={href} aria-label={label} className={itemClass}>
-            <Icon className="size-[18px]" aria-hidden="true" />
+          <a href={href} aria-label={label} data-click-sound className={itemClass}>
+            <Icon className={iconSize} aria-hidden="true" />
           </a>
         </DockItem>
       ))}
 
       <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
       <ThemeToggle />
+      <SoundToggle />
     </motion.nav>
   );
 }
 
-const itemClass =
-  "grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-subtle hover:text-foreground";
-
 function DockItem({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <motion.div whileHover={{ y: -3 }} whileTap={{ scale: 0.92 }} title={label}>
+    <motion.div whileTap={{ scale: 0.92 }} title={label}>
       {children}
     </motion.div>
   );
@@ -48,23 +61,38 @@ function DockItem({ label, children }: { label: string; children: ReactNode }) {
 
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  // The theme is only known in the browser; render a neutral icon on the server to avoid a mismatch.
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-  const isDark = !mounted || resolvedTheme === "dark";
+  const isDark = !useMounted() || resolvedTheme === "dark";
 
   return (
     <DockItem label="Toggle theme">
       <button
         type="button"
         aria-label="Toggle theme"
+        data-click-sound
         onClick={() => setTheme(isDark ? "light" : "dark")}
         className={itemClass}
       >
-        {isDark ? <Sun className="size-[18px]" aria-hidden="true" /> : <Moon className="size-[18px]" aria-hidden="true" />}
+        {isDark ? <Sun className={iconSize} aria-hidden="true" /> : <Moon className={iconSize} aria-hidden="true" />}
+      </button>
+    </DockItem>
+  );
+}
+
+function SoundToggle() {
+  const soundOn = useSyncExternalStore(subscribeToSound, isSoundOn, () => true);
+
+  return (
+    <DockItem label={soundOn ? "Mute sound effects" : "Turn on sound effects"}>
+      {/* The click listener runs after this handler, so turning sound on plays a confirming tick. */}
+      <button
+        type="button"
+        aria-label="Sound effects"
+        aria-pressed={soundOn}
+        data-click-sound
+        onClick={() => setSoundOn(!soundOn)}
+        className={itemClass}
+      >
+        {soundOn ? <Volume2 className={iconSize} aria-hidden="true" /> : <VolumeX className={iconSize} aria-hidden="true" />}
       </button>
     </DockItem>
   );

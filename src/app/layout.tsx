@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Caveat, Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { ClickSound } from "@/components/click-sound";
+import { CursorDot } from "@/components/cursor-dot";
 import { Dock } from "@/components/dock";
 import { Oneko } from "@/components/oneko";
 import { getSite } from "@/lib/content";
@@ -40,6 +42,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <Dock email={profile.email} />
           <Oneko />
+          <CursorDot />
+          <ClickSound />
         </ThemeProvider>
       </body>
     </html>
