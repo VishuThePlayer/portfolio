@@ -11,7 +11,7 @@ export function PostList({ posts }: { posts: Post[] }) {
     <ul className="-mx-3 space-y-1">
       {posts.map((post) => (
         <li key={post.slug}>
-          <Link href={`/blog/${post.slug}`} className="block rounded-xl px-3 py-3 transition-colors hover:bg-subtle">
+          <Link href={`/blog/${post.slug}`} data-cursor-label="Read" className="block rounded-xl px-3 py-3 transition-colors hover:bg-subtle">
             <h3 className="font-serif text-xl">
               {post.title}
               {post.draft && <span className="ml-2 align-middle font-mono text-[11px] text-amber-500 not-italic">draft</span>}

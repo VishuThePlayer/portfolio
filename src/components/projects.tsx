@@ -23,6 +23,7 @@ export function ProjectGrid({ projects, featureFirst = false }: { projects: Proj
 function ProjectCard({ project, featured }: { project: Project; featured: boolean }) {
   return (
     <article
+      data-cursor-label="View"
       className={`group relative h-full overflow-hidden rounded-2xl border border-border bg-subtle/40 transition-transform duration-300 hover:-translate-y-1 ${
         featured ? "sm:grid sm:grid-cols-2" : "flex flex-col"
       }`}

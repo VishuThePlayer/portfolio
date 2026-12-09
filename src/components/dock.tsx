@@ -58,6 +58,7 @@ export function Dock({ email, pages }: { email: string; pages: NavPage[] }) {
                 aria-label={page.label}
                 aria-current={current ? "page" : undefined}
                 data-click-sound
+                data-cursor="hidden"
                 className={`${itemClass} ${current ? "text-foreground" : ""}`}
               >
                 <Icon className={iconSize} aria-hidden="true" />
@@ -69,7 +70,7 @@ export function Dock({ email, pages }: { email: string; pages: NavPage[] }) {
 
       {/* Email is also in the hero and footer, so on narrow phones it gives up its dock spot. */}
       <DockItem label="Email" className="hidden sm:block">
-        <a href={`mailto:${email}`} aria-label="Email" data-click-sound className={itemClass}>
+        <a href={`mailto:${email}`} aria-label="Email" data-click-sound data-cursor="hidden" className={itemClass}>
           <Mail className={iconSize} aria-hidden="true" />
         </a>
       </DockItem>
@@ -81,6 +82,7 @@ export function Dock({ email, pages }: { email: string; pages: NavPage[] }) {
           aria-label="Search"
           aria-keyshortcuts="Control+K Meta+K"
           data-click-sound
+          data-cursor="hidden"
           onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
           className={itemClass}
         >
@@ -111,6 +113,7 @@ function ThemeToggle() {
         type="button"
         aria-label="Toggle theme"
         data-click-sound
+        data-cursor="hidden"
         onClick={() => setTheme(isDark ? "light" : "dark")}
         className={itemClass}
       >
@@ -131,6 +134,7 @@ function SoundToggle() {
         aria-label="Sound effects"
         aria-pressed={soundOn}
         data-click-sound
+        data-cursor="hidden"
         onClick={() => setSoundOn(!soundOn)}
         className={itemClass}
       >
