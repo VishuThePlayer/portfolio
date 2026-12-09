@@ -197,3 +197,45 @@ body {
   color: var(--shiki-dark);
   background-color: var(--shiki-dark-bg);
 }
+
+/* Opening sequence (src/components/intro.tsx). The inline script in src/lib/intro-boot.ts sets
+   data-intro="play" on <html> before the first paint; without it the overlay never shows. */
+html {
+  /* Reserve the scrollbar's space, so locking scroll during the intro doesn't shift the page. */
+  scrollbar-gutter: stable;
+}
+
+.intro-overlay {
+  display: none;
+}
+
+html[data-intro="play"] {
+  overflow: hidden;
+}
+
+html[data-intro="play"] .intro-overlay {
+  display: grid;
+  /* Failsafe: if the page's JavaScript never arrives, the overlay hides itself after 5 seconds. */
+  animation: intro-failsafe 0s linear 5s forwards;
+}
+
+@keyframes intro-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* `GET / HTTP/2` types itself out in CSS, so it runs before any JavaScript has loaded. */
+.intro-typed {
+  animation: intro-type 0.3s steps(12) both;
+}
+
+@keyframes intro-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

@@ -20,7 +20,7 @@ export function Hero() {
         {profile.available && <AvailableBadge />}
       </div>
 
-      <h1 className="mt-5 font-serif text-5xl leading-[1.05] tracking-[-0.02em] italic sm:text-6xl">{profile.name}</h1>
+      <h1 data-intro-target="name" className="mt-5 font-serif text-5xl leading-[1.05] tracking-[-0.02em] italic sm:text-6xl">{profile.name}</h1>
       <p className="mt-3 text-lg text-muted">
         {profile.role} · building <RoleRotator phrases={profile.roles} />
       </p>
@@ -72,7 +72,11 @@ function Avatar({ profile }: { profile: Profile }) {
           <span aria-hidden="true">{initials}</span>
         )}
       </div>
-      <span aria-hidden="true" className="absolute right-0 bottom-0 size-3 rounded-full bg-accent ring-2 ring-background" />
+      <span
+        data-intro-target="status"
+        aria-hidden="true"
+        className="absolute right-0 bottom-0 size-3 rounded-full bg-accent ring-2 ring-background"
+      />
     </div>
   );
 }

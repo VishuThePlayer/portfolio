@@ -6,9 +6,12 @@ import { CommandPalette, type PaletteLink } from "@/components/command-palette";
 import { CursorDot } from "@/components/cursor-dot";
 import { Dock } from "@/components/dock";
 import { Footer } from "@/components/footer";
+import { InlineScript } from "@/components/inline-script";
+import { Intro } from "@/components/intro";
 import { Oneko } from "@/components/oneko";
 import { PulseProvider } from "@/components/pulse-provider";
 import { getPosts, getProjects, getSite } from "@/lib/content";
+import { INTRO_BOOT_SCRIPT } from "@/lib/intro-boot";
 import { getNavPages } from "@/lib/navigation";
 import "./globals.css";
 
@@ -50,6 +53,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-dvh font-sans">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+          {/* First in the page, so the intro covers everything below it from the first paint. */}
+          <InlineScript code={INTRO_BOOT_SCRIPT} />
+          <Intro name={profile.name} />
           <PulseProvider>{children}</PulseProvider>
           <Footer />
           <Dock email={profile.email} pages={getNavPages()} />
