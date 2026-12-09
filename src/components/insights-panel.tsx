@@ -66,3 +66,12 @@ function EmptyChart() {
     </div>
   );
 }
+
+export function InsightsSkeleton() {
+  return (
+    <div aria-hidden="true" className="animate-pulse motion-reduce:animate-none">
+      <div className="h-20 border-y border-border" />
+      <div className="mt-6 h-44 rounded-lg bg-subtle" />
+    </div>
+  );
+}

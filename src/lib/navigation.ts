@@ -13,5 +13,6 @@ export function getNavPages(): NavPage[] {
     ...(getPosts().length ? [{ href: "/blog", label: "Writing" }] : []),
     { href: "/work", label: "Work" },
     { href: "/uses", label: "Uses" },
+    { href: "/insights", label: "Insights" },
   ];
 }

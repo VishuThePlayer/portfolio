@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { Env } from "./env";
+import { insights } from "./routes/insights";
 import { pulse } from "./routes/pulse";
 
 // The site's backend. Cloudflare serves the static pages itself and sends only /api/* requests here.
@@ -18,6 +19,7 @@ app.use("/api/*", (c, next) => {
 
 app.get("/api/health", (c) => c.json({ ok: true }));
 app.route("/api/pulse", pulse);
+app.route("/api/insights", insights);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 app.onError((error, c) => {
