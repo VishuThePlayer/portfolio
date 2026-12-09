@@ -4,11 +4,12 @@ import type { ReactNode } from "react";
 import { Experience } from "@/components/experience";
 import { GithubActivity } from "@/components/github-activity";
 import { Hero } from "@/components/hero";
+import { PostList } from "@/components/post-list";
 import { ProjectGrid } from "@/components/projects";
 import { Section } from "@/components/section";
 import { StackMarquee } from "@/components/stack-marquee";
 import { Toolbox } from "@/components/toolbox";
-import { getEducation, getProjects, getSite, getUses } from "@/lib/content";
+import { getEducation, getPosts, getProjects, getSite, getUses } from "@/lib/content";
 import type { SectionId } from "@/lib/content/schema";
 
 // Which component renders each home section. A section with no renderer yet, or one that returns
@@ -23,6 +24,16 @@ const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
     </>
   ),
   activity: () => <GithubActivity username={getSite().profile.handle} />,
+  writing: () => {
+    const posts = getPosts();
+    if (!posts.length) return null;
+    return (
+      <>
+        <PostList posts={posts.slice(0, 3)} />
+        {posts.length > 3 && <SeeAll href="/blog" label="All writing" />}
+      </>
+    );
+  },
   toolbox: () => {
     const { toolbox } = getUses();
     return toolbox.length ? <Toolbox names={toolbox} /> : null;
