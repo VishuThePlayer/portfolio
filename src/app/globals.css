@@ -226,16 +226,16 @@ html[data-intro="play"] .intro-overlay {
   }
 }
 
-/* `GET / HTTP/2` types itself out in CSS, so it runs before any JavaScript has loaded. */
-.intro-typed {
-  animation: intro-type 0.3s steps(12) both;
+/* The first greeting rises in CSS, so it runs before any JavaScript has loaded. It does not hold
+   its last frame, so the script can move the greeting on. */
+.intro-first {
+  animation: intro-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-@keyframes intro-type {
+@keyframes intro-rise {
   from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
+    opacity: 0;
+    transform: translateY(0.12em);
+    filter: blur(12px);
   }
 }
