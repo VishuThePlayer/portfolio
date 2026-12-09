@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { Caveat, Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { ClickSound } from "@/components/click-sound";
+import { CommandPalette, type PaletteLink } from "@/components/command-palette";
 import { CursorDot } from "@/components/cursor-dot";
 import { Dock } from "@/components/dock";
 import { Footer } from "@/components/footer";
 import { Oneko } from "@/components/oneko";
-import { getSite } from "@/lib/content";
+import { getPosts, getProjects, getSite } from "@/lib/content";
 import { getNavPages } from "@/lib/navigation";
 import "./globals.css";
 
@@ -21,6 +22,13 @@ const fraunces = Fraunces({
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: "600" });
 
 const { profile } = getSite();
+
+// Everything the command palette can jump to.
+const paletteLinks: PaletteLink[] = [
+  ...getNavPages().map((page) => ({ href: page.href, label: page.label, group: "Pages" as const })),
+  ...getProjects().map((project) => ({ href: `/projects/${project.slug}`, label: project.name, group: "Projects" as const })),
+  ...getPosts().map((post) => ({ href: `/blog/${post.slug}`, label: post.title, group: "Writing" as const })),
+];
 const description = `${profile.role} in ${profile.location}. ${profile.headline}`;
 
 export const metadata: Metadata = {
@@ -47,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Oneko />
           <CursorDot />
           <ClickSound />
+          <CommandPalette links={paletteLinks} email={profile.email} />
         </ThemeProvider>
       </body>
     </html>
