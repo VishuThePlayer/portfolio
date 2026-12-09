@@ -26,12 +26,15 @@ export async function renderMarkdown(markdown: string): Promise<{ html: string; 
   return { html, headings: extractHeadings(html) };
 }
 
+const entities: Record<string, string> = { "&amp;": "&", "&#x26;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#x27;": "'" };
+const decodeEntities = (text: string) => text.replace(/&(amp|lt|gt|quot|#x26|#x27);/g, (match) => entities[match] ?? match);
+
 // Reads the h2/h3 headings (with the ids rehype-slug added) back out of the HTML for a table of contents.
 function extractHeadings(html: string): Heading[] {
   const pattern = /<h([23]) id="([^"]+)">(.*?)<\/h\1>/g;
   return Array.from(html.matchAll(pattern), ([, level, id, text]) => ({
     id,
     level: Number(level) as 2 | 3,
-    text: text.replace(/<[^>]+>/g, ""),
+    text: decodeEntities(text.replace(/<[^>]+>/g, "")),
   }));
 }
