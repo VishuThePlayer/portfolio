@@ -15,7 +15,6 @@ export function Footer() {
         <p className="font-mono text-xs text-muted">Have an idea, a role or a question?</p>
         <a
           href={`mailto:${profile.email}`}
-          data-click-sound
           data-cursor-label="Say hi"
           className="group mt-2 inline-flex items-center gap-2 font-serif text-4xl italic sm:text-5xl"
         >

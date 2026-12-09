@@ -37,7 +37,6 @@ export function Hero() {
         <Scribble />
         <a
           href={`mailto:${profile.email}`}
-          data-click-sound
           className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-85"
         >
           Get in touch
@@ -45,7 +44,6 @@ export function Hero() {
         {profile.resumeUrl && (
           <a
             href={profile.resumeUrl}
-            data-click-sound
             className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm transition-colors hover:bg-subtle"
           >
             <FileText className="size-4" aria-hidden="true" />
