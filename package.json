@@ -7,13 +7,18 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "deploy": "next build && npx wrangler deploy",
-    "preview": "npx serve out"
+    "deploy": "next build && wrangler deploy",
+    "preview": "npx serve out",
+    "api": "wrangler dev --port 8795",
+    "db:migrate": "wrangler d1 migrations apply portfolio --local",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
+    "test": "vitest run"
   },
   "dependencies": {
     "@shikijs/rehype": "^4.6.1",
     "cmdk": "^1.1.1",
     "gray-matter": "^4.0.3",
+    "hono": "^5.0.0",
     "lucide-react": "^1.89.0",
     "motion": "^15.0.2",
     "next": "16.5.1",
@@ -32,15 +37,18 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261208.1",
     "@fontsource/fraunces": "^5.3.1",
     "@fontsource/geist-mono": "^5.3.1",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
   }
 }
