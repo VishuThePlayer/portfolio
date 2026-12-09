@@ -83,13 +83,12 @@ export const ProjectMetaSchema = z.object({
   status: z.string().optional(),
 });
 
-// Frontmatter of a blog post. Drafts show up in `npm run dev` only.
+// Frontmatter of a blog post. Whether it's a draft depends on its folder, not on a field.
 export const PostMetaSchema = z.object({
   title: z.string(),
   summary: z.string(),
   date: z.coerce.date(),
   tags: z.array(z.string()).default([]),
-  draft: z.boolean().default(false),
 });
 
 export type Site = z.infer<typeof SiteSchema>;
@@ -99,4 +98,4 @@ export type Job = z.infer<typeof JobSchema>;
 export type Education = z.infer<typeof EducationSchema>;
 export type Uses = z.infer<typeof UsesSchema>;
 export type Project = z.infer<typeof ProjectMetaSchema> & { slug: string; body: string };
-export type Post = z.infer<typeof PostMetaSchema> & { slug: string; body: string; readingMinutes: number };
+export type Post = z.infer<typeof PostMetaSchema> & { slug: string; body: string; draft: boolean; readingMinutes: number };

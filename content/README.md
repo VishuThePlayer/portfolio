@@ -13,7 +13,8 @@ data that gets imported once.
 | `seed/education.json` | School and achievements |
 | `seed/uses.json` | Toolbox row on the home page and the /uses page |
 | `seed/projects/*.md` | One file per project: frontmatter for the card, body for the case study |
-| `seed/posts/*.md` | Blog posts. `draft: true` shows a post only while running `npm run dev` |
+| `seed/posts/*.md` | Published blog posts |
+| `drafts/*.md` | Your private drafts. Git ignores this folder, so it never reaches GitHub, and drafts only show while running `npm run dev` |
 
 ## Profile fields worth knowing
 
@@ -23,3 +24,25 @@ data that gets imported once.
 - `sections[].enabled`: turn a home section off without deleting anything.
 - `about`: wrap a key word or phrase in double brackets, e.g. `[[paying customers]]`, to underline it and
   show a coloured selection box on hover. Keep it to a few per paragraph.
+
+## Writing a post
+
+1. Create a Markdown file in `content/drafts/`, e.g. `content/drafts/kafka-alerts.md`. It shows up
+   on your local preview (`npm run dev`) with a "draft" label and nowhere else.
+2. When it's ready, move it to `content/seed/posts/` and push. The file name becomes the address:
+   `kafka-alerts.md` is published at `/blog/kafka-alerts`.
+
+Start every post with this block:
+
+```markdown
+---
+title: How we route critical patient alerts with Kafka
+summary: One line for the post list, RSS and link previews.
+date: 2026-12-20
+tags: [kafka, node]
+---
+```
+
+Below it, normal Markdown works: headings (`##` and `###` become the table of contents), **bold**,
+links, lists, tables and fenced code blocks with a language, e.g. ` ```ts `. Raw HTML is removed.
+
