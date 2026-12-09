@@ -1,11 +1,12 @@
 "use client";
 
-import { Briefcase, FolderGit2, House, Mail, Moon, PenLine, Sun, Volume2, VolumeX, type LucideIcon } from "lucide-react";
+import { Briefcase, FolderGit2, House, Mail, Moon, PenLine, Search, Sun, Volume2, VolumeX, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore, type ReactNode } from "react";
+import { OPEN_PALETTE_EVENT } from "@/components/command-palette";
 import { iconButton } from "@/components/icon-button";
 import type { NavPage } from "@/lib/navigation";
 import { isSoundOn, setSoundOn, subscribeToSound } from "@/lib/sound";
@@ -74,6 +75,18 @@ export function Dock({ email, pages }: { email: string; pages: NavPage[] }) {
       </DockItem>
 
       <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
+      <DockItem label="Search (Ctrl+K)">
+        <button
+          type="button"
+          aria-label="Search"
+          aria-keyshortcuts="Control+K Meta+K"
+          data-click-sound
+          onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
+          className={itemClass}
+        >
+          <Search className={iconSize} aria-hidden="true" />
+        </button>
+      </DockItem>
       <ThemeToggle />
       <SoundToggle />
     </motion.nav>
