@@ -1,10 +1,11 @@
 "use client";
 
 import { Command } from "cmdk";
-import { Copy, FileText, FolderGit2, Moon, PenLine, Search, Volume2, type LucideIcon } from "lucide-react";
+import { Copy, FileText, FolderGit2, Moon, PenLine, Play, Search, Volume2, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { replayIntro } from "@/lib/intro";
 import { isSoundOn, playClick, setSoundOn } from "@/lib/sound";
 
 export type PaletteLink = { href: string; label: string; group: "Pages" | "Projects" | "Writing" };
@@ -92,6 +93,7 @@ export function CommandPalette({ links, email }: { links: PaletteLink[]; email: 
             onSelect={() => run(() => setTheme(resolvedTheme === "dark" ? "light" : "dark"))}
           />
           <PaletteItem icon={Volume2} label="Turn sound effects on or off" onSelect={() => run(() => setSoundOn(!isSoundOn()))} />
+          <PaletteItem icon={Play} label="Replay the opening intro" onSelect={() => run(replayIntro)} />
         </Command.Group>
       </Command.List>
     </Command.Dialog>
