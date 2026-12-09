@@ -21,7 +21,7 @@ function BannerMedia({ src }: { src: string }) {
         <img src={src} alt="" className="size-full object-cover" />
       )}
       {/* Darken the bottom edge so the avatar that overlaps it stays readable. */}
-      <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background/50 to-transparent" />
     </>
   );
 }

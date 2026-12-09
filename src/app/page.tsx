@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Experience } from "@/components/experience";
 import { GithubActivity } from "@/components/github-activity";
@@ -14,7 +16,12 @@ import type { SectionId } from "@/lib/content/schema";
 const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
   stack: () => <StackMarquee />,
   experience: () => <Experience />,
-  projects: () => <ProjectGrid projects={getProjects().slice(0, 3)} featureFirst />,
+  projects: () => (
+    <>
+      <ProjectGrid projects={getProjects().slice(0, 3)} featureFirst />
+      <SeeAll href="/projects" label="All projects" />
+    </>
+  ),
   activity: () => <GithubActivity username={getSite().profile.handle} />,
   toolbox: () => {
     const { toolbox } = getUses();
@@ -39,6 +46,14 @@ export default function Home() {
         </Section>
       ))}
     </main>
+  );
+}
+
+function SeeAll({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} className="mt-5 inline-flex items-center gap-1 font-mono text-xs text-muted transition-colors hover:text-foreground">
+      {label} <ArrowRight className="size-3.5" aria-hidden="true" />
+    </Link>
   );
 }
 
