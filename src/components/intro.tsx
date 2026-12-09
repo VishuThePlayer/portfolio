@@ -1,13 +1,15 @@
 "use client";
 
-import { animate, stagger } from "motion/react";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { animate } from "motion/react";
+import { useEffect, useRef } from "react";
+import { GREETINGS } from "@/lib/greetings";
 import { INTRO_DONE_EVENT, introIsPlaying, introMode } from "@/lib/intro";
-import { readTimings, waterfall, type Timings } from "@/lib/intro-timing";
+import { greetingSchedule } from "@/lib/intro-schedule";
 
-// The opening sequence: a trace of the page load the visitor just made. `GET /` types out, four bars
-// draw with this browser's real timings, `200 OK`, then the name and a green dot glide into their
-// places on the page underneath, which was already loaded behind the overlay the whole time.
+// The opening sequence: one enormous hello after another, each in a different language and script,
+// led by the site's green status dot. Every greeting dissolves behind the next, the last one gives
+// way to the name, and the name and the dot glide into their places on the page underneath, which
+// was already loaded behind the overlay the whole time.
 //
 // The inline script in src/lib/intro-boot.ts decides whether it plays at all, and CSS in globals.css
 // shows the overlay from the first frame. This component only runs the animation and then removes it.
@@ -19,22 +21,11 @@ const sec = (milliseconds: number) => (milliseconds / 1000) * TIME_SCALE;
 const EASE = [0.22, 1, 0.36, 1] as const;
 const GLIDE = { type: "spring", stiffness: 170, damping: 24 } as const;
 const FONT_WAIT_MS = 800;
-const NO_TIMINGS: Timings = { connect: 0, ttfb: 0, download: 0, hydrate: 0, total: 0 };
+// The travelling dot, in pixels: the size of the avatar's status dot it ends on (size-3).
+const DOT_SIZE = 12;
 
 // Thrown to abandon the sequence when the visitor skips it.
 class Skipped extends Error {}
-
-// This visitor's page-load timings, measured once when the page becomes interactive. Null when no
-// intro is playing, so ordinary visits measure nothing. Cached so React always sees the same object.
-let measured: Timings | null | undefined;
-function measureOnce(): Timings | null {
-  if (measured === undefined) {
-    const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
-    measured = introIsPlaying() ? readTimings(navigation, performance.now()) : null;
-  }
-  return measured;
-}
-const subscribeNever = () => () => {};
 
 // What an animation hands back to wait on.
 type Playback = { finished: Promise<unknown> };
@@ -42,13 +33,11 @@ const finished = (...playbacks: Playback[]) => Promise.all(playbacks.map((playba
 
 export function Intro({ name }: { name: string }) {
   const root = useRef<HTMLDivElement>(null);
-  // Null on the server and until the page is interactive; the rows then show placeholders, hidden at opacity 0.
-  const timings = useSyncExternalStore(subscribeNever, measureOnce, () => null);
 
   useEffect(() => {
-    if (!timings || !root.current) return;
+    if (!introIsPlaying() || !root.current) return;
     const overlay = root.current;
-    const mode = introMode();
+    const beats = greetingSchedule(GREETINGS.length, introMode());
 
     const one = (part: string) => overlay.querySelector<HTMLElement>(`[data-part="${part}"]`)!;
     const all = (part: string) => Array.from(overlay.querySelectorAll<HTMLElement>(`[data-part="${part}"]`));
@@ -75,32 +64,52 @@ export function Intro({ name }: { name: string }) {
     async function run() {
       // If the page took so long to load that the CSS failsafe already hid the overlay, there's nothing to show.
       if (getComputedStyle(overlay).visibility === "hidden") return;
+      // From here the sequence always ends by itself, and on a slow device the failsafe could cut it off mid-glide.
+      overlay.style.animation = "none";
 
-      // The dot starts in the header. Take it over so it can travel later.
+      // The dot starts beside the greeting, at whatever size the type gives it. Take it over (it is
+      // 12px, scaled to match) so it can stay put while the words change, and travel later.
       const dot = one("dot");
       const slot = one("dot-slot").getBoundingClientRect();
-      await animate(dot, { x: slot.left, y: slot.top, opacity: 1 }, { duration: 0 }).finished;
+      const atSlot = { x: slot.left + slot.width / 2 - DOT_SIZE / 2, y: slot.top + slot.height / 2 - DOT_SIZE / 2, scale: slot.width / DOT_SIZE };
+      await animate(dot, { ...atSlot, opacity: 1 }, { duration: 0 }).finished;
       one("dot-slot").style.visibility = "hidden";
 
-      if (mode === "full") {
-        const rows = all("row");
-        await step(
-          finished(
-            animate(rows, { opacity: [0, 1], x: [-8, 0] }, { duration: sec(320), delay: stagger(sec(160)), ease: EASE }),
-            animate(all("bar"), { scaleX: [0, 1] }, { duration: sec(320), delay: stagger(sec(160)), ease: EASE }),
-          ),
+      // Distances follow the size of the type, which follows the width of the screen.
+      const em = parseFloat(getComputedStyle(one("lockup")).fontSize);
+      const greetings = all("greeting");
+      const arrive = (greeting: HTMLElement) => {
+        greeting.style.zIndex = "1";
+        animate(greeting, { opacity: [0, 1], y: [0.12 * em, 0], filter: [`blur(${0.07 * em}px)`, "blur(0px)"] }, { duration: sec(260), ease: EASE });
+      };
+      // The word doesn't vanish: it turns green and drifts up out of focus behind the one replacing it.
+      const dissolve = (greeting: HTMLElement) => {
+        greeting.style.zIndex = "0";
+        greeting.style.color = "var(--accent)";
+        animate(
+          greeting,
+          { opacity: [0.55, 0], y: [0, -0.16 * em], scale: [1, 1.05], filter: ["blur(0px)", `blur(${0.09 * em}px)`] },
+          { duration: sec(520), ease: "easeOut" },
         );
-        await step(finished(animate(one("status-line"), { opacity: [0, 1] }, { duration: sec(200) })));
-        await step(finished(animate(dot, { scale: [1, 1.6, 1] }, { duration: sec(240) })));
-        await step(wait(sec(250)));
-        await step(finished(animate([one("status-line"), ...rows], { opacity: 0, y: -8 }, { duration: sec(200), delay: stagger(sec(30)) })));
-      }
+      };
 
-      // The header line and the skip hint have done their job once the name is about to appear.
-      await step(finished(animate([one("header"), one("hint")], { opacity: 0 }, { duration: sec(200) })));
+      // The first greeting is already on screen, drawn by the server.
+      await step(wait(sec(beats[0].hold)));
+      for (const [turn, beat] of beats.entries()) {
+        if (turn === 0) continue;
+        dissolve(greetings[beats[turn - 1].index]);
+        arrive(greetings[beat.index]);
+        // The last greeting rests. The dot beats once, and the skip hint has done its job.
+        if (turn === beats.length - 1) {
+          animate(dot, { scale: [atSlot.scale, atSlot.scale * 1.5, atSlot.scale] }, { duration: sec(280), delay: sec(160) });
+          animate(one("hint"), { opacity: 0 }, { duration: sec(200) });
+        }
+        await step(wait(sec(beat.hold)));
+      }
 
       // Fonts must be loaded before measuring, or the name would land where the fallback font put it.
       await step(Promise.race([document.fonts.ready, wait(FONT_WAIT_MS / 1000)]));
+      dissolve(greetings[beats[beats.length - 1].index]);
 
       const target = document.querySelector<HTMLElement>('[data-intro-target="name"]');
       const status = document.querySelector<HTMLElement>('[data-intro-target="status"]');
@@ -113,6 +122,7 @@ export function Intro({ name }: { name: string }) {
         const textWidth = one("name-text").getBoundingClientRect().width;
         // A name that fits on one line starts centred; one that wraps starts at the heading's left edge.
         const startX = textWidth < nameBox.width - 2 ? (window.innerWidth - textWidth) / 2 : nameBox.left;
+        // Where the greetings were: the name arrives as the last of them, over the one dissolving.
         const startY = window.innerHeight / 2 - nameBox.height / 2;
 
         await animate(heading, { x: startX, y: startY }, { duration: 0 }).finished;
@@ -122,11 +132,11 @@ export function Intro({ name }: { name: string }) {
           ),
         );
         await step(wait(sec(120)));
-        // The name lands exactly on the real heading, and the dot on the avatar's status dot (12px, from 8px).
+        // The name lands exactly on the real heading, and the dot on the avatar's status dot.
         await step(
           finished(
             animate(heading, { x: nameBox.left, y: nameBox.top }, GLIDE),
-            animate(dot, { x: statusBox.left + 2, y: statusBox.top + 2, scale: 1.5 }, GLIDE),
+            animate(dot, { x: statusBox.left, y: statusBox.top, scale: statusBox.width / DOT_SIZE }, GLIDE),
           ),
         );
       }
@@ -151,46 +161,42 @@ export function Intro({ name }: { name: string }) {
       window.clearTimeout(start);
       skipEvents.forEach((type) => window.removeEventListener(type, skip));
     };
-  }, [timings]);
-
-  const rows = waterfall(timings ?? NO_TIMINGS);
+  }, []);
 
   return (
-    <div ref={root} aria-hidden="true" className="intro-overlay fixed inset-0 z-[60] place-items-center">
-      <div data-part="backdrop" className="absolute inset-0 bg-background">
-        <div className="absolute inset-0 bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] opacity-40" />
-      </div>
+    <div ref={root} aria-hidden="true" className="intro-overlay fixed inset-0 z-[60] place-items-center overflow-hidden">
+      <div data-part="backdrop" className="absolute inset-0 bg-background" />
 
-      <div className="relative w-[min(28rem,calc(100vw-3rem))] space-y-4">
-        <div data-part="header" className="flex items-center gap-3 font-mono text-[13px] text-muted">
-          <span data-part="dot-slot" className="size-2 rounded-full bg-accent" />
-          <span className="intro-typed">GET / HTTP/2</span>
-        </div>
-
-        <div className="space-y-2.5">
-          {rows.map((row) => (
-            <div key={row.label} data-part="row" className="grid grid-cols-[4.5rem_1fr_4.5rem] items-center gap-3 opacity-0">
-              <span className="font-mono text-[11px] text-muted">{row.label}</span>
-              <span className="relative h-1.5 rounded-full bg-border">
-                <span
-                  data-part="bar"
-                  className="absolute inset-y-0 origin-left rounded-full bg-accent"
-                  style={{ left: `${row.start * 100}%`, width: `${row.width * 100}%` }}
-                />
-              </span>
-              <span className="text-right font-mono text-[11px] text-foreground tabular-nums">
-                {timings ? (row.label === "dns+tls" && row.ms === 0 ? "cached" : `${row.ms} ms`) : "–"}
-              </span>
-            </div>
+      {/* The type is as large as the longest greeting allows on a phone. The greetings share one
+          grid cell and one baseline, each starting right after the dot. */}
+      <div data-part="lockup" className="relative flex items-baseline text-[clamp(4rem,21vw,12rem)] leading-none">
+        <span data-part="dot-slot" className="mr-[0.14em] size-[0.11em] shrink-0 -translate-y-[0.2em] rounded-full bg-accent" />
+        <div className="grid items-baseline justify-items-start">
+          {GREETINGS.map(({ text, lang, dir, setting }, index) => (
+            <span
+              key={lang}
+              data-part="greeting"
+              lang={lang}
+              dir={dir}
+              style={
+                setting && {
+                  fontFamily: setting.fonts,
+                  fontSize: `${setting.size}em`,
+                  fontWeight: setting.weight,
+                  fontStyle: setting.italic && "italic",
+                }
+              }
+              className={`col-start-1 row-start-1 whitespace-nowrap ${setting ? "" : "font-serif tracking-[-0.03em] italic"} ${
+                index === 0 ? "intro-first" : "opacity-0"
+              }`}
+            >
+              {text}
+            </span>
           ))}
         </div>
-
-        <p data-part="status-line" className="font-mono text-[13px] opacity-0">
-          <span className="text-accent">200</span> <span className="text-muted">OK ·</span> {timings?.total ?? 0} ms
-        </p>
       </div>
 
-      <span data-part="dot" className="fixed top-0 left-0 size-2 rounded-full bg-accent opacity-0" />
+      <span data-part="dot" className="fixed top-0 left-0 size-3 rounded-full bg-accent opacity-0" />
       {/* Looks exactly like the heading on the page, which this name glides onto. */}
       <p
         data-part="name"
