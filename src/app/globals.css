@@ -34,6 +34,9 @@
   --font-mono: var(--font-geist-mono);
   --font-hand: var(--font-caveat);
 
+  /* Width of the content column on every page (max-w-page). */
+  --container-page: 52rem;
+
   --animate-marquee: marquee 50s linear infinite;
   --animate-marquee-reverse: marquee 60s linear infinite reverse;
 }
