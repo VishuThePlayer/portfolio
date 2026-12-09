@@ -20,7 +20,7 @@ export function Dock() {
       initial={{ y: 40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.3, type: "spring", stiffness: 260, damping: 24 }}
-      className="fixed inset-x-0 bottom-5 z-40 mx-auto flex w-fit items-center gap-1 rounded-full border border-border bg-background/70 p-1.5 shadow-lg shadow-black/10 backdrop-blur-md"
+      className="fixed inset-x-0 bottom-5 z-40 mx-auto flex w-fit items-center gap-1 rounded-full border border-border bg-background/70 p-1.5 shadow-lg ring-1 shadow-black/10 ring-black/5 backdrop-blur-md dark:ring-0"
     >
       {links.map(({ href, label, icon: Icon }) => (
         <DockItem key={label} label={label}>

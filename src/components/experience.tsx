@@ -15,7 +15,7 @@ export function Experience() {
           </div>
           <p className="text-sm text-muted">{job.place}</p>
 
-          <ul className="mt-3 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-muted marker:text-border">
+          <ul className="mt-3 list-disc space-y-1.5 pl-4 text-[15px] leading-7 text-muted marker:text-muted/60">
             {job.points.map((point) => (
               <li key={point}>{point}</li>
             ))}

@@ -1,40 +1,24 @@
 import { FileText } from "lucide-react";
-import { profile, socials } from "@/content/profile";
+import { Banner } from "@/components/banner";
+import { RoleRotator } from "@/components/role-rotator";
+import { Scribble } from "@/components/scribble";
 import { SocialIcon } from "@/components/social-icon";
+import { profile, socials } from "@/content/profile";
 
 export function Hero() {
-  const initials = profile.name
-    .split(" ")
-    .map((part) => part[0])
-    .join("");
-
   return (
-    <header className="pt-20 pb-10">
-      <div className="flex items-center justify-between">
-        <div
-          aria-hidden="true"
-          className="grid size-16 place-items-center rounded-2xl border border-border bg-subtle font-serif text-2xl italic"
-        >
-          {initials}
-        </div>
+    <header className="pt-4 pb-10 sm:pt-6">
+      <Banner />
 
-        {profile.available && (
-          <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
-              <span className="relative inline-flex size-2 rounded-full bg-accent" />
-            </span>
-            Open to new roles
-          </span>
-        )}
+      <div className="relative -mt-10 flex items-end justify-between px-4 sm:-mt-12">
+        <Avatar />
+        {profile.available && <AvailableBadge />}
       </div>
 
-      <h1 className="mt-8 font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl">{profile.name}</h1>
-      <p className="mt-2 font-mono text-sm text-muted">
-        {profile.role} · {profile.location}
+      <h1 className="mt-5 font-serif text-5xl leading-[1.05] tracking-[-0.02em] italic sm:text-6xl">{profile.name}</h1>
+      <p className="mt-3 text-lg text-muted">
+        {profile.role} · building <RoleRotator phrases={profile.roles} />
       </p>
-
-      <p className="mt-8 text-xl leading-snug text-balance sm:text-2xl">{profile.headline}</p>
 
       <div className="mt-6 space-y-4 leading-relaxed text-muted">
         {profile.about.map((paragraph) => (
@@ -42,7 +26,8 @@ export function Hero() {
         ))}
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center gap-2">
+      <div className="relative mt-8 flex flex-wrap items-center gap-2">
+        <Scribble />
         <a
           href={`mailto:${profile.email}`}
           className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-85"
@@ -58,26 +43,64 @@ export function Hero() {
             Resume
           </a>
         )}
-
-        <ul className="ml-1 flex items-center gap-1">
-          {socials
-            .filter((social) => social.name !== "email")
-            .map((social) => (
-              <li key={social.name}>
-                <a
-                  href={social.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={social.label}
-                  title={social.label}
-                  className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-subtle hover:text-foreground"
-                >
-                  <SocialIcon name={social.name} />
-                </a>
-              </li>
-            ))}
-        </ul>
+        <SocialLinks />
       </div>
     </header>
+  );
+}
+
+function Avatar() {
+  const initials = profile.name
+    .split(" ")
+    .map((part) => part[0])
+    .join("");
+
+  return (
+    <div className="relative">
+      <div className="grid size-20 place-items-center overflow-hidden rounded-3xl border border-border bg-subtle font-serif text-3xl italic ring-4 ring-background sm:size-24">
+        {profile.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- static export serves images as-is
+          <img src={profile.avatarUrl} alt={profile.name} className="size-full object-cover" />
+        ) : (
+          <span aria-hidden="true">{initials}</span>
+        )}
+      </div>
+      <span aria-hidden="true" className="absolute right-0 bottom-0 size-3 rounded-full bg-accent ring-2 ring-background" />
+    </div>
+  );
+}
+
+function AvailableBadge() {
+  return (
+    <span className="mb-1 inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-xs text-muted">
+      <span className="relative flex size-2">
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
+        <span className="relative inline-flex size-2 rounded-full bg-accent" />
+      </span>
+      Open to new roles
+    </span>
+  );
+}
+
+function SocialLinks() {
+  return (
+    <ul className="ml-1 flex items-center gap-1">
+      {socials
+        .filter((social) => social.name !== "email")
+        .map((social) => (
+          <li key={social.name}>
+            <a
+              href={social.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={social.label}
+              title={social.label}
+              className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-subtle hover:text-foreground"
+            >
+              <SocialIcon name={social.name} />
+            </a>
+          </li>
+        ))}
+    </ul>
   );
 }
