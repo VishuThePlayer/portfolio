@@ -23,7 +23,9 @@ export function Highlight({ children }: { children: ReactNode }) {
       onMouseEnter={pickNewColor}
       onMouseLeave={() => setHovered(false)}
       style={{ "--frame-color": color } as CSSProperties}
-      className="relative font-medium text-foreground underline decoration-muted/60 decoration-dashed underline-offset-4"
+      // nowrap keeps the phrase on one line. A phrase split across two lines would place the
+      // absolutely positioned box in the wrong spot.
+      className="relative font-medium whitespace-nowrap text-foreground underline decoration-muted/60 decoration-dashed underline-offset-4"
     >
       {children}
       <span
