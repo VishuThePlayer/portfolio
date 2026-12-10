@@ -1,10 +1,13 @@
 import { useState, type ReactNode } from "react";
 import { api } from "./api";
+import { PostsEditor, ProjectsEditor } from "./editors/markdown";
+import { MediaEditor } from "./editors/media";
 import { ProfileEditor, SectionsEditor, SocialsEditor, StackEditor } from "./editors/site";
 import { EducationEditor, ExperienceEditor, UsesEditor } from "./editors/work";
+import { HomePreview } from "./preview/home";
 import { ContentProvider, useContent } from "./store";
 
-type Screen = { id: string; title: string; intro: string; render: () => ReactNode };
+type Screen = { id: string; title: string; intro: string; render: () => ReactNode; /** Uses the full width, for screens with a preview. */ wide?: boolean };
 
 const screens: Screen[] = [
   { id: "profile", title: "Profile", intro: "Your name, the hero text and the links to your files.", render: () => <ProfileEditor /> },
@@ -14,6 +17,10 @@ const screens: Screen[] = [
   { id: "experience", title: "Experience", intro: "Where you have worked.", render: () => <ExperienceEditor /> },
   { id: "education", title: "Education", intro: "School and achievements.", render: () => <EducationEditor /> },
   { id: "uses", title: "Uses", intro: "The toolbox row and the Uses page.", render: () => <UsesEditor /> },
+  { id: "projects", title: "Projects", intro: "Project cards and their case studies.", render: () => <ProjectsEditor />, wide: true },
+  { id: "posts", title: "Posts", intro: "Blog posts. A post is live once it is published and not held back.", render: () => <PostsEditor />, wide: true },
+  { id: "media", title: "Media", intro: "Images for posts and projects.", render: () => <MediaEditor /> },
+  { id: "preview", title: "Preview", intro: "The home page with your changes.", render: () => <HomePreview />, wide: true },
 ];
 
 export function App() {
@@ -62,12 +69,13 @@ function Shell() {
         </div>
       </nav>
 
-      <main className="screen">
+      <main className={screen.wide ? "screen wide" : "screen"}>
         <header>
           <h1>{screen.title}</h1>
           <p>{screen.intro}</p>
         </header>
-        {screen.render()}
+        {/* Keyed, so switching between two screens of the same kind starts each one fresh. */}
+        <div key={screen.id}>{screen.render()}</div>
       </main>
     </div>
   );

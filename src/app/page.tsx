@@ -1,6 +1,5 @@
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { ContactBlock } from "@/components/contact-block";
 import { Education } from "@/components/education";
 import { Experience } from "@/components/experience";
 import { GithubActivity } from "@/components/github-activity";
@@ -9,19 +8,20 @@ import { InsightsSummary } from "@/components/insights-summary";
 import { PostList } from "@/components/post-list";
 import { ProjectGrid } from "@/components/projects";
 import { Section } from "@/components/section";
+import { SeeAll } from "@/components/see-all";
 import { StackMarquee } from "@/components/stack-marquee";
 import { Toolbox } from "@/components/toolbox";
-import { getPosts, getProjects, getSite, getUses } from "@/lib/content";
+import { getEducation, getExperience, getPosts, getProjects, getSite, getUses } from "@/lib/content";
 import type { SectionId } from "@/lib/content/schema";
 import { Page } from "@/components/page";
 
 // Which component renders each home section. A section with no renderer yet, or one that returns
 // null because it has nothing to show, is skipped, and the numbering closes the gap.
 const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
-  stack: () => <StackMarquee />,
+  stack: () => <StackMarquee stack={getSite().stack} />,
   experience: () => (
     <>
-      <Experience />
+      <Experience jobs={getExperience()} />
       <SeeAll href="/work" label="Work and resume" />
     </>
   ),
@@ -53,46 +53,24 @@ const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
       </>
     );
   },
-  education: () => <Education />,
-  contact: () => <ContactBlock />,
+  education: () => <Education education={getEducation()} />,
+  contact: () => <ContactBlock email={getSite().profile.email} />,
 };
 
 export default function Home() {
-  const visible = getSite()
-    .sections.filter((section) => section.enabled)
+  const site = getSite();
+  const visible = site.sections.filter((section) => section.enabled)
     .map((section) => ({ ...section, content: sectionContent[section.id]?.() ?? null }))
     .filter((section) => section.content !== null);
 
   return (
     <Page id="top">
-      <Hero />
+      <Hero profile={site.profile} socials={site.socials} />
       {visible.map((section, index) => (
         <Section key={section.id} id={section.id} index={index + 1} title={section.title}>
           {section.content}
         </Section>
       ))}
     </Page>
-  );
-}
-
-function SeeAll({ href, label }: { href: string; label: string }) {
-  return (
-    <Link href={href} className="mt-5 inline-flex items-center gap-1 font-mono text-xs text-muted transition-colors hover:text-foreground">
-      {label} <ArrowRight className="size-3.5" aria-hidden="true" />
-    </Link>
-  );
-}
-
-function ContactBlock() {
-  const { email } = getSite().profile;
-
-  return (
-    <p className="leading-relaxed text-muted">
-      Hiring, building something, or just want to talk shop? Email me at{" "}
-      <a href={`mailto:${email}`} className="text-foreground underline decoration-accent underline-offset-4">
-        {email}
-      </a>
-      .
-    </p>
   );
 }

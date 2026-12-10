@@ -78,10 +78,10 @@ export const UsesSchema = z.object({
 
 // Frontmatter of a project Markdown file. The body below the frontmatter is the case study.
 export const ProjectMetaSchema = z.object({
-  name: z.string(),
+  name: z.string().min(1),
   order: z.number(),
   cover: z.enum(coverNames),
-  summary: z.string(),
+  summary: z.string().min(1),
   tags: z.array(z.string()),
   live: z.url().optional(),
   source: z.url().optional(),
@@ -90,8 +90,8 @@ export const ProjectMetaSchema = z.object({
 
 // Frontmatter of a blog post. Whether it's a draft depends on its folder, not on a field.
 export const PostMetaSchema = z.object({
-  title: z.string(),
-  summary: z.string(),
+  title: z.string().min(1),
+  summary: z.string().min(1),
   date: z.coerce.date(),
   tags: z.array(z.string()).default([]),
 });

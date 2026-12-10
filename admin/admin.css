@@ -327,3 +327,158 @@ button.danger {
     padding: 1.25rem 1rem 6rem;
   }
 }
+
+/* Lists of files (projects, posts) and images. */
+.files,
+.media {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.files li,
+.media li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+button.file-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+button.file-name:hover {
+  text-decoration: underline;
+}
+.file-name.gone {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+.file-slug {
+  color: var(--dim);
+  font-size: 12px;
+}
+.badge {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: var(--warn);
+  font-size: 11px;
+}
+.badge.held {
+  color: var(--dim);
+}
+.new-file {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  max-width: 28rem;
+}
+.new-file .field {
+  flex: 1;
+  margin-bottom: 0;
+}
+p.issues {
+  padding-left: 0.75rem;
+  max-width: 28rem;
+  margin-top: 0.75rem;
+}
+button.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+/* Editor on the left, preview on the right. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.split .site-frame {
+  position: sticky;
+  top: 1rem;
+}
+.site-frame {
+  display: flex;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: #000;
+  overflow: hidden;
+}
+.site-frame iframe {
+  display: block;
+  height: calc(100vh - 11rem);
+  border: 0;
+  background: var(--bg);
+}
+
+.toggles {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.toggles .hint {
+  margin: 0;
+}
+.toggle {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+.toggle button {
+  padding: 0.3rem 0.7rem;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  text-transform: capitalize;
+  cursor: pointer;
+}
+.toggle button[aria-pressed="true"] {
+  background: var(--line);
+  color: var(--text);
+}
+
+.upload {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+.upload input {
+  display: none;
+}
+.thumb {
+  width: 4rem;
+  height: 3rem;
+  border-radius: 0.3rem;
+  background: var(--panel);
+  object-fit: cover;
+}
+.media-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+@media (max-width: 1000px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}

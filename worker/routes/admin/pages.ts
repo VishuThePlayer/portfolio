@@ -41,8 +41,10 @@ export function loginPage(options: { askForCode: boolean; error?: string; status
 
 // The admin app may load its own files, show images and videos from the site or the web, and ask
 // GitHub how a deploy is going. Styles are allowed inline because the preview copies the site's.
+// 'wasm-unsafe-eval' lets the code highlighter run its WebAssembly; it does not allow eval().
 const APP_POLICY = [
   "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' https: data: blob:",
   "media-src 'self' https:",

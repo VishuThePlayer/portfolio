@@ -13,6 +13,9 @@ export type MarkdownValue = { meta: Record<string, unknown>; body: string };
 
 export type FileStatus = "published" | "draft" | "unsaved";
 
+/** A file in a folder listing. "deleted" means a draft removes it at the next publish. */
+export type FileEntry = { path: string; state: FileStatus | "deleted"; hold: boolean };
+
 type Content = {
   me: MeResponse;
   baseline: Baseline;
@@ -27,6 +30,14 @@ type Content = {
   save: (path: string) => Promise<string[]>;
   /** Throws away the unsaved edit and the draft, going back to what is published. */
   discard: (path: string) => Promise<void>;
+  /** The files under a folder, e.g. "content/seed/posts/": published, drafted and just created. */
+  list: (folder: string) => FileEntry[];
+  /** Removes a file: a published one at the next publish, an unpublished one right away. */
+  remove: (path: string) => Promise<void>;
+  /** Keeps a saved draft out of the next publish, or lets it back in. */
+  setHold: (path: string, hold: boolean) => Promise<void>;
+  /** Stores an image as a draft of public/media/<name>. Returns what is wrong with it, if anything. */
+  uploadImage: (name: string, base64: string) => Promise<string[]>;
 };
 
 const ContentContext = createContext<Content | null>(null);
@@ -131,6 +142,42 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       }
     };
 
+    const status = (path: string): FileStatus => (path in edits ? "unsaved" : drafts[path] ? "draft" : "published");
+
+    const list = (folder: string): FileEntry[] => {
+      const paths = new Set([...Object.keys(baseline.files), ...Object.keys(baseline.media), ...Object.keys(drafts), ...Object.keys(edits)]);
+      return [...paths]
+        .filter((path) => path.startsWith(folder))
+        .sort()
+        .map((path) => ({ path, state: drafts[path]?.deleted && !(path in edits) ? "deleted" : status(path), hold: drafts[path]?.hold ?? false }));
+    };
+
+    const remove = async (path: string) => {
+      const published = baseline.files[path] ?? baseline.media[path];
+      if (!published) return discard(path);
+      setDraft(path, await api.saveDraft({ path, content: "", deleted: true, baseSha: published.sha }));
+      dropEdit(path);
+    };
+
+    const setHold = async (path: string, hold: boolean) => {
+      const draft = drafts[path];
+      if (!draft || draft.content === null) return;
+      setDraft(path, await api.saveDraft({ path, content: draft.content, deleted: draft.deleted, baseSha: draft.baseSha, hold }));
+    };
+
+    const uploadImage = async (name: string, base64: string): Promise<string[]> => {
+      const path = `public/media/${name}`;
+      const issues = validateFile(path, base64, "base64");
+      if (issues.length) return issues;
+      try {
+        const draft = await api.uploadImage(name, base64, baseline.media[path]?.sha ?? null);
+        setDraft(path, { ...draft, content: null });
+        return [];
+      } catch (error) {
+        return error instanceof InvalidFileError ? error.issues : [(error as Error).message];
+      }
+    };
+
     return {
       me,
       baseline,
@@ -138,9 +185,13 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       text,
       value,
       edit: (path, next) => setEdits((current) => ({ ...current, [path]: next })),
-      status: (path) => (path in edits ? "unsaved" : drafts[path] ? "draft" : "published"),
+      status,
       save,
       discard,
+      list,
+      remove,
+      setHold,
+      uploadImage,
     };
   }, [loaded, edits, setDraft, dropEdit]);
 

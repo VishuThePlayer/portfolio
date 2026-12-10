@@ -6,6 +6,7 @@ import { adminMode, authenticate, type Owner } from "../../lib/auth";
 import { checkCredentials, clientKey, forgetAttempts, reserveAttempt } from "../../lib/login";
 import { clearSessionCookie, createSession, endAllSessions, endSession } from "../../lib/session";
 import { drafts } from "./drafts";
+import { media } from "./media";
 import { appPage, loginPage } from "./pages";
 
 export type AdminApp = { Bindings: Env; Variables: { owner: Owner } };
@@ -127,6 +128,7 @@ admin.get("/assets/:file", async (c) => {
 });
 
 admin.route("/drafts", drafts);
+admin.route("/media", media);
 
 admin.notFound((c) => c.json({ error: "Not found" }, 404));
 admin.onError((error, c) => {

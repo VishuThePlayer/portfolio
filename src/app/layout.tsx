@@ -26,7 +26,7 @@ const fraunces = Fraunces({
 
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: "600" });
 
-const { profile } = getSite();
+const { profile, socials } = getSite();
 
 // Everything the command palette can jump to.
 const paletteLinks: PaletteLink[] = [
@@ -58,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <InlineScript code={INTRO_BOOT_SCRIPT} />
           <Intro name={profile.name} />
           <PulseProvider>{children}</PulseProvider>
-          <Footer />
+          <Footer profile={profile} socials={socials} pages={getNavPages()} hasPosts={getPosts().length > 0} />
           <Dock email={profile.email} pages={getNavPages()} />
           <Oneko />
           <CursorDot />

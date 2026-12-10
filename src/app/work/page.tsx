@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Education } from "@/components/education";
 import { Experience } from "@/components/experience";
 import { PageHeader } from "@/components/page-header";
-import { getSite } from "@/lib/content";
+import { getEducation, getExperience, getSite } from "@/lib/content";
 import { Page } from "@/components/page";
 
 export const metadata: Metadata = {
@@ -20,11 +20,11 @@ export default function WorkPage() {
       <PageHeader title="Work" intro="Where I've worked and what I did there." />
 
       <Block title="Experience">
-        <Experience />
+        <Experience jobs={getExperience()} />
       </Block>
 
       <Block title="Education">
-        <Education />
+        <Education education={getEducation()} />
       </Block>
 
       {resumeUrl && (

@@ -38,5 +38,9 @@ export const api = {
   draft: async (path: string): Promise<Draft> => (await request<DraftResponse>(draftUrl(path))).draft,
   saveDraft: async (draft: DraftInput): Promise<Draft> => (await request<DraftResponse>("drafts", write("PUT", draft))).draft,
   discardDraft: (path: string) => request<{ ok: true }>(draftUrl(path), write("DELETE")),
+  uploadImage: async (name: string, content: string, baseSha: string | null): Promise<Draft> =>
+    (await request<DraftResponse>("media", write("POST", { name, content, baseSha }))).draft,
+  /** Where the admin can load an uploaded image that isn't published yet. */
+  draftImageUrl: (path: string) => new URL(`media?path=${encodeURIComponent(path)}`, location.href).href,
   signOut: () => request<{ ok: true }>("logout", write("POST")),
 };
