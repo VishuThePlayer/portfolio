@@ -1,6 +1,6 @@
 # Site content
 
-Everything the site says lives here. It's checked against `src/lib/content/schema.ts` at build time,
+Everything the site says lives here. It's checked against `shared/content/schema.ts` at build time,
 so a mistake fails the build with a message naming the file.
 
 Later the admin page will keep this content in the database. These files then become the starting
