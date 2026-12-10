@@ -1,7 +1,9 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Env } from "../../env";
+import type { MeResponse } from "../../../shared/admin";
 import { adminMode, authenticate, type Owner } from "../../lib/auth";
+import { drafts } from "./drafts";
 
 export type AdminApp = { Bindings: Env; Variables: { owner: Owner } };
 
@@ -42,4 +44,5 @@ admin.use("*", async (c, next) => {
   return bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json({ error: "Request too large" }, 413) })(c, next);
 });
 
-admin.get("/me", (c) => c.json({ email: c.get("owner").email, mode: adminMode(c.env, c.req.url) }));
+admin.get("/me", (c) => c.json<MeResponse>({ email: c.get("owner").email, mode: adminMode(c.env, c.req.url)! }));
+admin.route("/drafts", drafts);
