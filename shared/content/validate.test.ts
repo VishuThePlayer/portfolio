@@ -62,6 +62,15 @@ describe("validateFile", () => {
     expect(validateFile(SITE_PATH, JSON.stringify({ ...site, profile }))[0]).toMatch(/^profile\.resumeUrl: /);
   });
 
+  it("checks testimonials, and accepts none at all", () => {
+    const path = "content/seed/testimonials.json";
+    const testimonial = { name: "A Colleague", role: "Manager, Somewhere", quote: "Good to work with.", href: "https://example.com/them" };
+    expect(validateFile(path, "[]")).toEqual([]);
+    expect(validateFile(path, JSON.stringify([testimonial]))).toEqual([]);
+    expect(validateFile(path, JSON.stringify([{ ...testimonial, quote: "" }]))[0]).toMatch(/^0\.quote: /);
+    expect(validateFile(path, JSON.stringify([{ ...testimonial, href: "javascript:alert(1)" }]))[0]).toMatch(/^0\.href: /);
+  });
+
   it("refuses text over the size cap", () => {
     expect(validateFile(POST_PATH, post("x".repeat(MAX_TEXT_BYTES)))).toEqual(["The file is larger than 200 KB."]);
   });

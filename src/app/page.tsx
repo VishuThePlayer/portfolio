@@ -11,10 +11,13 @@ import { ProjectGrid } from "@/components/projects";
 import { Section } from "@/components/section";
 import { SeeAll } from "@/components/see-all";
 import { StackMarquee } from "@/components/stack-marquee";
+import { TestimonialList } from "@/components/testimonials";
 import { Toolbox } from "@/components/toolbox";
-import { getEducation, getExperience, getPosts, getProjects, getSite, getUses } from "@/lib/content";
+import { getEducation, getExperience, getPosts, getProjects, getSite, getTestimonials, getUses } from "@/lib/content";
 import type { SectionId } from "@/lib/content/schema";
 import { Page } from "@/components/page";
+
+const HOME_TESTIMONIALS = 2;
 
 // Which component renders each home section. A section with no renderer yet, or one that returns
 // null because it has nothing to show, is skipped, and the numbering closes the gap.
@@ -60,6 +63,16 @@ const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
     );
   },
   education: () => <Education education={getEducation()} />,
+  testimonials: () => {
+    const testimonials = getTestimonials();
+    if (!testimonials.length) return null;
+    return (
+      <>
+        <TestimonialList testimonials={testimonials.slice(0, HOME_TESTIMONIALS)} />
+        {testimonials.length > HOME_TESTIMONIALS && <SeeAll href="/testimonials" label="All testimonials" />}
+      </>
+    );
+  },
   contact: () => <ContactForm email={getSite().profile.email} />,
 };
 

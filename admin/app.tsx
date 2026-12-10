@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { api } from "./api";
 import { PostsEditor, ProjectsEditor } from "./editors/markdown";
 import { MediaEditor } from "./editors/media";
+import { TestimonialsEditor } from "./editors/people";
 import { ProfileEditor, SectionsEditor, SocialsEditor, StackEditor } from "./editors/site";
 import { EducationEditor, ExperienceEditor, UsesEditor } from "./editors/work";
 import { countUnread, Inbox } from "./inbox";
@@ -27,6 +28,12 @@ const screens: Screen[] = [
   { id: "experience", title: "Experience", intro: "Where you have worked.", render: () => <ExperienceEditor /> },
   { id: "education", title: "Education", intro: "School and achievements.", render: () => <EducationEditor /> },
   { id: "uses", title: "Uses", intro: "The toolbox row and the Uses page.", render: () => <UsesEditor /> },
+  {
+    id: "testimonials",
+    title: "Testimonials",
+    intro: "What people have said about working with you. The section and its page stay hidden while this is empty.",
+    render: () => <TestimonialsEditor />,
+  },
   { id: "projects", title: "Projects", intro: "Project cards and their case studies.", render: () => <ProjectsEditor />, wide: true },
   { id: "posts", title: "Posts", intro: "Blog posts. A post is live once it is published and not held back.", render: () => <PostsEditor />, wide: true },
   { id: "media", title: "Media", intro: "Images for posts and projects.", render: () => <MediaEditor /> },

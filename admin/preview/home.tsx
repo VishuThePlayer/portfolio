@@ -9,6 +9,7 @@ import {
   type Project,
   type SectionId,
   type Site,
+  type Testimonial,
   type Uses,
 } from "../../shared/content/schema";
 import { ContactForm } from "@/components/contact-form";
@@ -22,8 +23,10 @@ import { ProjectGrid } from "@/components/projects";
 import { Section } from "@/components/section";
 import { SeeAll } from "@/components/see-all";
 import { StackMarquee } from "@/components/stack-marquee";
+import { TestimonialList } from "@/components/testimonials";
 import { Toolbox } from "@/components/toolbox";
 import { navPages } from "@/lib/nav-pages";
+import { TESTIMONIALS_PATH } from "../editors/people";
 import { SITE_PATH } from "../editors/site";
 import { EDUCATION_PATH, EXPERIENCE_PATH, USES_PATH } from "../editors/work";
 import { useContent, type MarkdownValue } from "../store";
@@ -95,7 +98,9 @@ function Home() {
   const jobs = content.value<Job[]>(EXPERIENCE_PATH);
   const education = content.value<EducationContent>(EDUCATION_PATH);
   const uses = content.value<Uses>(USES_PATH);
+  const testimonials = content.value<Testimonial[]>(TESTIMONIALS_PATH);
   const { projects, posts } = useProjectsAndPosts();
+  const optionalPages = { hasPosts: posts.length > 0, hasTestimonials: testimonials.length > 0 };
 
   const sectionContent: Record<SectionId, () => ReactNode> = {
     stack: () => <StackMarquee stack={site.stack} />,
@@ -128,6 +133,13 @@ function Home() {
         </>
       ) : null,
     education: () => <Education education={education} />,
+    testimonials: () =>
+      testimonials.length ? (
+        <>
+          <TestimonialList testimonials={testimonials.slice(0, 2)} />
+          {testimonials.length > 2 && <SeeAll href="/testimonials" label="All testimonials" />}
+        </>
+      ) : null,
     contact: () => <ContactForm email={site.profile.email} disabled />,
   };
 
@@ -146,7 +158,7 @@ function Home() {
           </Section>
         ))}
       </Page>
-      <Footer profile={site.profile} socials={site.socials} pages={navPages(posts.length > 0)} hasPosts={posts.length > 0} />
+      <Footer profile={site.profile} socials={site.socials} pages={navPages(optionalPages)} hasPosts={optionalPages.hasPosts} />
     </>
   );
 }

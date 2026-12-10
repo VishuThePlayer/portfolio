@@ -16,6 +16,7 @@ export const sectionIds = [
   "writing",
   "toolbox",
   "education",
+  "testimonials",
   "contact",
 ] as const;
 export type SectionId = (typeof sectionIds)[number];
@@ -76,6 +77,16 @@ export const UsesSchema = z.object({
   ),
 });
 
+// Something a real person said about working with the owner, quoted with their permission.
+export const TestimonialSchema = z.object({
+  name: z.string().min(1),
+  /** Who they are, e.g. "Engineering Manager, Acme". */
+  role: z.string(),
+  quote: z.string().min(1),
+  /** Their profile, or where they said it. */
+  href: z.url().optional(),
+});
+
 // Frontmatter of a project Markdown file. The body below the frontmatter is the case study.
 export const ProjectMetaSchema = z.object({
   name: z.string().min(1),
@@ -102,5 +113,6 @@ export type Social = Site["socials"][number];
 export type Job = z.infer<typeof JobSchema>;
 export type Education = z.infer<typeof EducationSchema>;
 export type Uses = z.infer<typeof UsesSchema>;
+export type Testimonial = z.infer<typeof TestimonialSchema>;
 export type Project = z.infer<typeof ProjectMetaSchema> & { slug: string; body: string };
 export type Post = z.infer<typeof PostMetaSchema> & { slug: string; body: string; draft: boolean; readingMinutes: number };
