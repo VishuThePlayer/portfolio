@@ -94,16 +94,20 @@ Everything is still counted, and `/insights` always shows the real numbers.
 ## Build and deploy
 `npm run build` writes the static site to `out/`.
 
-The API needs a real database before the first deploy (the id in `wrangler.jsonc` is a placeholder for the
-local simulator):
+Pushing to `main` runs `.github/workflows/deploy.yml`: lint, build, typecheck and tests, then the database
+migrations and the deploy. Pull requests run the checks only.
 
-```bash
-npx wrangler login                          # once
-npx wrangler d1 create portfolio            # paste the database_id it prints into wrangler.jsonc
-npx wrangler d1 migrations apply portfolio --remote
-npx wrangler secret put HASH_SECRET         # type any long random string
-npm run deploy                              # builds the site and uploads the site and API
-```
+### First-time setup
+1. Add `vishuu.com` to Cloudflare and point the domain's nameservers (at GoDaddy) to the two Cloudflare gives.
+2. Create the database and put the printed id in `wrangler.jsonc`:
+   ```bash
+   npx wrangler login
+   npx wrangler d1 create portfolio
+   npx wrangler secret put HASH_SECRET   # any long random string
+   ```
+3. Create a Cloudflare API token from the "Edit Cloudflare Workers" template, with D1 edit permission added.
+4. In GitHub (Settings, Secrets and variables, Actions) add the secrets `CLOUDFLARE_API_TOKEN` and
+   `CLOUDFLARE_ACCOUNT_ID`, and the variable `DEPLOY_ENABLED` set to `true`.
 
 ## Credits
 The cursor-chasing cat is [oneko.js](https://github.com/adryd325/oneko.js) by adryd (MIT, see `public/oneko/LICENSE`).
