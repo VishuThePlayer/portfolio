@@ -10,6 +10,7 @@ import type {
   PublishPlan,
   PublishResponse,
 } from "../shared/admin";
+import type { Message, MessagesResponse } from "../shared/contact";
 
 // Calls to the admin API. Addresses are relative to the page, so the admin's secret address is
 // never written in this code.
@@ -60,5 +61,8 @@ export const api = {
   publishPlan: () => request<PublishPlan>("publish?dryRun=1", write("POST")),
   publish: () => request<PublishResponse>("publish", write("POST")),
   publishHistory: () => request<PublishHistoryResponse>("publish"),
+  messages: async (): Promise<Message[]> => (await request<MessagesResponse>("messages")).messages,
+  markMessage: (id: number, read: boolean) => request<{ ok: true }>(`messages/${id}`, write("PUT", { read })),
+  deleteMessage: (id: number) => request<{ ok: true }>(`messages/${id}`, write("DELETE")),
   signOut: () => request<{ ok: true }>("logout", write("POST")),
 };

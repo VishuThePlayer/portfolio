@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ContactBlock } from "@/components/contact-block";
+import { ContactForm } from "@/components/contact-form";
 import { Education } from "@/components/education";
 import { Experience } from "@/components/experience";
 import { GithubActivity } from "@/components/github-activity";
@@ -54,7 +54,7 @@ const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
     );
   },
   education: () => <Education education={getEducation()} />,
-  contact: () => <ContactBlock email={getSite().profile.email} />,
+  contact: () => <ContactForm email={getSite().profile.email} />,
 };
 
 export default function Home() {

@@ -22,9 +22,11 @@
   "ratelimits": [
     { "name": "PULSE_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
     // At most 60 admin saves, publishes or sign-in attempts a minute.
-    { "name": "ADMIN_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+    { "name": "ADMIN_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
+    // At most 5 contact-form messages a minute from one address.
+    { "name": "CONTACT_LIMIT", "namespace_id": "1003", "simple": { "limit": 5, "period": 60 } }
   ],
-  // Daily clean-up of old visitor hashes.
+  // Daily clean-up of old visitor hashes, sessions and contact messages.
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
     // Sites allowed to call the API. Local development adds localhost in .dev.vars.
@@ -32,6 +34,8 @@
     // Where the admin commits what it publishes. It also needs the GITHUB_TOKEN secret.
     "GITHUB_REPO": "VishuThePlayer/portfolio",
     "GITHUB_BRANCH": "main"
+    // The contact form stores messages with nothing else set. Turnstile and email are optional;
+    // see "The contact form" in the README.
     // There is no admin until its secrets are set. See "The admin page" in the README.
   },
   "d1_databases": [

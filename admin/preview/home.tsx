@@ -11,7 +11,7 @@ import {
   type Site,
   type Uses,
 } from "../../shared/content/schema";
-import { ContactBlock } from "@/components/contact-block";
+import { ContactForm } from "@/components/contact-form";
 import { Education } from "@/components/education";
 import { Experience } from "@/components/experience";
 import { Footer } from "@/components/footer";
@@ -128,7 +128,7 @@ function Home() {
         </>
       ) : null,
     education: () => <Education education={education} />,
-    contact: () => <ContactBlock email={site.profile.email} />,
+    contact: () => <ContactForm email={site.profile.email} disabled />,
   };
 
   const visible = site.sections
