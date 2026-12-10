@@ -30,8 +30,11 @@ pulse.post("/", bodyLimit({ maxSize: 1024 }), async (c) => {
   // "Do Not Track" and Global Privacy Control are honoured: no count, but they still get the numbers.
   const optedOut = c.req.header("DNT") === "1" || c.req.header("Sec-GPC") === "1";
 
+  // The owner's own time in the admin is not a visit.
+  const isAdmin = /^\/admin(\/|$)/.test(body.data.path);
+
   // Only real pages are recorded, so nobody can put their own text on the public "top pages" list.
-  if (!optedOut && !isBot(userAgent) && (await isPage(c.env.ASSETS, c.req.url, body.data.path))) {
+  if (!optedOut && !isAdmin && !isBot(userAgent) && (await isPage(c.env.ASSETS, c.req.url, body.data.path))) {
     // "/uses/" and "/uses" are one page.
     const path = body.data.path.replace(/(?<=.)\/$/, "");
     await recordVisit(c.env.DB, c.env.HASH_SECRET, { path, ip, userAgent });

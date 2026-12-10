@@ -3,3 +3,7 @@
 HASH_SECRET=change-me
 # Lets the site on localhost:3000 call the local API.
 ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8795
+
+# Turns on the admin API with no login. Only honoured on localhost or 127.0.0.1; on any other
+# hostname the admin stays off. Production uses ADMIN_AUTH=access (see the README).
+ADMIN_AUTH=dev

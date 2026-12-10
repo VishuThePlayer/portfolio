@@ -18,12 +18,17 @@
     "run_worker_first": ["/api/*"]
   },
   // At most 30 visit reports a minute from one address.
-  "ratelimits": [{ "name": "PULSE_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
+  "ratelimits": [
+    { "name": "PULSE_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
+    // At most 60 admin saves or publishes a minute.
+    { "name": "ADMIN_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+  ],
   // Daily clean-up of old visitor hashes.
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
     // Sites allowed to call the API. Local development adds localhost in .dev.vars.
     "ALLOWED_ORIGINS": "https://vishuu.com,https://www.vishuu.com"
+    // The admin API answers 404 until ADMIN_AUTH is set. See "The admin page" in the README.
   },
   "d1_databases": [
     {

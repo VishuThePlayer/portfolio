@@ -91,6 +91,22 @@ shows its chart only once the last 7 days have at least `insights.minVisitors` v
 `content/seed/site.json`; 0 always shows it). Below that it says the site is just getting started.
 Everything is still counted, and `/insights` always shows the real numbers.
 
+## The admin page
+The admin API lives under `/api/admin` and is off until `ADMIN_AUTH` is set: unset, every admin route
+answers 404, which is how production runs until the owner turns it on.
+
+- `ADMIN_AUTH=dev` (in `.dev.vars`, see `.dev.vars.example`) lets anyone in, and is honoured only when
+  the request's hostname is `localhost` or `127.0.0.1`. `npm run api` keeps the real local hostname for
+  this reason.
+- `ADMIN_AUTH=access` is for production. A Cloudflare Access application must cover `/admin*` and
+  `/api/admin*` on both hostnames, with a policy that allows only the owner's email. The Worker checks
+  Access's signed token again itself (signature, issuer, audience, expiry and email), so it needs
+  `ACCESS_TEAM_DOMAIN` (e.g. `myteam.cloudflareaccess.com`), `ACCESS_AUD` (the application's audience
+  tag) and `OWNER_EMAIL`. If any of the three is missing the admin stays off.
+
+Every change must also carry an allowed `Origin`, `Content-Type: application/json` and `X-Admin: 1`,
+and is rate-limited. See `worker/lib/auth.ts` and `worker/routes/admin/index.ts`.
+
 ## Build and deploy
 `npm run build` writes the static site to `out/`.
 
