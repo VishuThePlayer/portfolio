@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CodeforcesStats } from "@/components/codeforces-stats";
 import { ContactForm } from "@/components/contact-form";
 import { Education } from "@/components/education";
 import { Experience } from "@/components/experience";
@@ -31,7 +32,12 @@ const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
       <SeeAll href="/projects" label="All projects" />
     </>
   ),
-  activity: () => <GithubActivity username={getSite().profile.handle} />,
+  activity: () => (
+    <>
+      <GithubActivity username={getSite().profile.handle} />
+      <CodeforcesStats />
+    </>
+  ),
   insights: () => <InsightsSummary minVisitors={getSite().insights.minVisitors} />,
   writing: () => {
     const posts = getPosts();

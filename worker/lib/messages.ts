@@ -50,7 +50,7 @@ export async function deleteMessage(db: D1Database, id: number): Promise<boolean
   return result.meta.changes > 0;
 }
 
-// Run by the daily cron trigger: nobody's message is kept for longer than it could be useful.
+// Run by the cron trigger: nobody's message is kept for longer than it could be useful.
 export async function pruneMessages(db: D1Database, now = new Date()): Promise<void> {
   const cutoff = new Date(now.getTime() - KEEP_MESSAGES_DAYS * DAY_MS).toISOString();
   await db.prepare("DELETE FROM messages WHERE created_at < ?").bind(cutoff).run();

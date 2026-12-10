@@ -27,6 +27,13 @@ export type Env = {
   /** Where messages are emailed to. */
   CONTACT_TO?: string;
 
+  // Coding stats. Both optional: unset, the site reads the GitHub calendar from a public proxy and shows no Codeforces tiles.
+
+  /** Secret. A GitHub token with no scopes or permissions; it only reads its owner's public contribution calendar. */
+  GITHUB_STATS_TOKEN?: string;
+  /** A Codeforces handle. Its rating is read from Codeforces' public API. */
+  CODEFORCES_HANDLE?: string;
+
   // The admin. All optional: until they are set there is no admin, only 404s. See "The admin page" in the README.
 
   /** How the owner signs in: "password", "access" (Cloudflare Access) or "dev" (localhost only). */

@@ -74,6 +74,21 @@ curl -X POST http://localhost:8795/api/contact -H 'content-type: application/jso
   -H 'Origin: http://localhost:3000' -d '{"name":"Me","email":"me@example.com","message":"Testing the form."}'
 ```
 
+## GitHub and coding stats
+The "On GitHub" section draws the contribution calendar. Out of the box the browser reads it from a public
+proxy (`github-contributions-api.jogruber.de`). Two optional settings make the site's own API fetch the
+numbers instead, every six hours, into the `cache` table; they then arrive with the page's other live numbers.
+
+- **GitHub**: create a token with no scopes or permissions at all (it only reads your own public
+  contribution calendar) and store it with `npx wrangler secret put GITHUB_STATS_TOKEN`. The calendar is
+  used when the token's account is the `handle` in `content/seed/site.json`.
+- **Codeforces**: add `"CODEFORCES_HANDLE": "<your handle>"` to `vars` in `wrangler.jsonc`. Rating tiles
+  appear under the calendar once the account has a rating.
+
+If a refresh fails, the last copy is served for up to two days; after that the site goes back to the proxy
+(and hides the Codeforces tiles). See `worker/lib/github-stats.ts`. To fetch locally, put the settings in
+`.dev.vars` and run `curl http://localhost:8795/cdn-cgi/handler/scheduled`.
+
 ## The opening intro
 The home page opens with a short sequence: one very large hello after another, in nine languages and seven
 scripts, led by the green status dot. Each greeting dissolves behind the next; the last gives way to the name,

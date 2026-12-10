@@ -1,14 +1,13 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useState } from "react";
-import { summarize, type ContributionDay, type ContributionStats } from "@/lib/github-stats";
+import { useEffect, useMemo, useState } from "react";
+import { usePulse } from "@/components/pulse-provider";
+import { summarize, type ContributionDay } from "@/lib/github-stats";
 
-type Activity = { weeks: ContributionDay[][]; stats: ContributionStats };
-
-// Public proxy that reads the contribution graph from a GitHub profile page. It allows browser requests,
-// so the graph stays current without rebuilding the site.
-const API = "https://github-contributions-api.jogruber.de/v4";
+// Public proxy that reads the contribution graph from a GitHub profile page. It allows browser requests.
+// Used only when the site's own API has no fresh copy: no token is set up, or the API is down.
+const PROXY = "https://github-contributions-api.jogruber.de/v4";
 
 const levelClass: Record<ContributionDay["level"], string> = {
   0: "bg-subtle",
@@ -19,18 +18,24 @@ const levelClass: Record<ContributionDay["level"], string> = {
 };
 
 export function GithubActivity({ username }: { username: string }) {
-  const [activity, setActivity] = useState<Activity | null>(null);
+  const pulse = usePulse();
+  const [proxied, setProxied] = useState<ContributionDay[] | null>(null);
   const [failed, setFailed] = useState(false);
 
+  // The API's copy comes from the account that owns its token, so it is used only for the same username.
+  const cached = pulse.status === "ready" && pulse.github?.login.toLowerCase() === username.toLowerCase() ? pulse.github.days : null;
+  const needsProxy = pulse.status !== "loading" && !cached;
+
   useEffect(() => {
+    if (!needsProxy) return;
     const controller = new AbortController();
 
-    fetch(`${API}/${username}?y=last`, { signal: controller.signal })
+    fetch(`${PROXY}/${username}?y=last`, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error(`GitHub activity request failed: ${response.status}`);
         return response.json() as Promise<{ contributions: ContributionDay[] }>;
       })
-      .then(({ contributions }) => setActivity({ weeks: groupIntoWeeks(contributions), stats: summarize(contributions) }))
+      .then(({ contributions }) => setProxied(contributions))
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
           console.error(error);
@@ -39,9 +44,12 @@ export function GithubActivity({ username }: { username: string }) {
       });
 
     return () => controller.abort();
-  }, [username]);
+  }, [username, needsProxy]);
 
-  if (failed) return null;
+  const days = cached ?? proxied;
+  const activity = useMemo(() => (days ? { weeks: groupIntoWeeks(days), stats: summarize(days) } : null), [days]);
+
+  if (failed && !activity) return null;
 
   const stats = activity?.stats;
 
@@ -98,7 +106,7 @@ export function GithubActivity({ username }: { username: string }) {
   );
 }
 
-function StatTile({ label, value, unit }: { label: string; value: number | undefined; unit?: string }) {
+export function StatTile({ label, value, unit }: { label: string; value: number | string | undefined; unit?: string }) {
   return (
     <div className="px-1 py-4 sm:px-4 sm:first:pl-0">
       <dt className="text-xs text-muted">{label}</dt>

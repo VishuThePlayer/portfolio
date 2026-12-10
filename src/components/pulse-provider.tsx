@@ -2,10 +2,10 @@
 
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import type { Insights, PulseResponse } from "../../shared/pulse";
+import type { PulseResponse } from "../../shared/pulse";
 import { apiUrl } from "@/lib/api";
 
-type Pulse = { status: "loading" } | { status: "ready"; insights: Insights } | { status: "failed" };
+type Pulse = { status: "loading" } | ({ status: "ready" } & PulseResponse) | { status: "failed" };
 
 const PulseContext = createContext<Pulse>({ status: "loading" });
 
@@ -34,7 +34,7 @@ export function PulseProvider({ children }: { children: ReactNode }) {
         if (!response.ok) throw new Error(`Pulse request failed: ${response.status}`);
         return response.json() as Promise<PulseResponse>;
       })
-      .then(({ insights }) => setPulse({ status: "ready", insights }))
+      .then((response) => setPulse({ status: "ready", ...response }))
       .catch((error: unknown) => {
         console.error(error);
         setPulse({ status: "failed" });

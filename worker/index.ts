@@ -5,6 +5,7 @@ import { secureHeaders } from "hono/secure-headers";
 import type { Env } from "./env";
 import { pruneVisitorHashes } from "./lib/analytics";
 import { adminMode } from "./lib/auth";
+import { refreshCodingStats } from "./lib/github-stats";
 import { pruneAttempts } from "./lib/login";
 import { pruneMessages } from "./lib/messages";
 import { pruneSessions } from "./lib/session";
@@ -68,5 +69,7 @@ app.onError((error, c) => {
 export default {
   fetch: app.fetch,
   scheduled: (_event, env, ctx) =>
-    ctx.waitUntil(Promise.all([pruneVisitorHashes(env.DB), pruneSessions(env.DB), pruneAttempts(env.DB), pruneMessages(env.DB)])),
+    ctx.waitUntil(
+      Promise.all([pruneVisitorHashes(env.DB), pruneSessions(env.DB), pruneAttempts(env.DB), pruneMessages(env.DB), refreshCodingStats(env)]),
+    ),
 } satisfies ExportedHandler<Env>;

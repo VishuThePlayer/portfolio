@@ -1,5 +1,5 @@
 -- Messages sent through the contact form. The sender's address is never stored, only what they
--- typed. Rows older than 180 days are deleted by the daily clean-up. Times are ISO 8601, UTC.
+-- typed. Rows older than 180 days are deleted by the scheduled clean-up. Times are ISO 8601, UTC.
 CREATE TABLE messages (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   name       TEXT NOT NULL,

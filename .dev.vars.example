@@ -9,6 +9,11 @@ ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8795
 # TURNSTILE_SITE_KEY=1x00000000000000000000AA
 # TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 
+# Coding stats are off locally unless these are set; the site then reads GitHub through a public proxy.
+# After setting them, fetch once with: curl http://localhost:8795/cdn-cgi/handler/scheduled
+# GITHUB_STATS_TOKEN=
+# CODEFORCES_HANDLE=
+
 # The admin, for local work: no login, at http://localhost:8795/api/<ADMIN_SLUG>/.
 # "dev" is only honoured on localhost or 127.0.0.1. To try the real login locally, run
 # `node scripts/admin-credentials.mjs --local`, which writes its own values to .dev.vars.

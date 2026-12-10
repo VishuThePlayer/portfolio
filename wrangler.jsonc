@@ -26,8 +26,9 @@
     // At most 5 contact-form messages a minute from one address.
     { "name": "CONTACT_LIMIT", "namespace_id": "1003", "simple": { "limit": 5, "period": 60 } }
   ],
-  // Daily clean-up of old visitor hashes, sessions and contact messages.
-  "triggers": { "crons": ["17 3 * * *"] },
+  // Every six hours: clean-up of old visitor hashes, sessions and contact messages, and a refresh
+  // of the GitHub and Codeforces numbers when those are set up.
+  "triggers": { "crons": ["17 */6 * * *"] },
   "vars": {
     // Sites allowed to call the API. Local development adds localhost in .dev.vars.
     "ALLOWED_ORIGINS": "https://vishuu.com,https://www.vishuu.com",
@@ -36,6 +37,7 @@
     "GITHUB_BRANCH": "main"
     // The contact form stores messages with nothing else set. Turnstile and email are optional;
     // see "The contact form" in the README.
+    // To show Codeforces tiles, add "CODEFORCES_HANDLE": "<handle>" here. See "GitHub and coding stats" in the README.
     // There is no admin until its secrets are set. See "The admin page" in the README.
   },
   "d1_databases": [
