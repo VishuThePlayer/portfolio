@@ -1,8 +1,6 @@
-import { getEducation } from "@/lib/content";
+import type { Education as EducationContent } from "@/lib/content/schema";
 
-export function Education() {
-  const education = getEducation();
-
+export function Education({ education }: { education: EducationContent }) {
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">

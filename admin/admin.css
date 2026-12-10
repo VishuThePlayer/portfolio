@@ -1,0 +1,522 @@
+/* The admin's own look: plain, dense and dark. It shares nothing with the site's stylesheet,
+   which the preview loads separately inside its frame. */
+
+:root {
+  --bg: #0f0f0e;
+  --panel: #171615;
+  --line: #2e2b29;
+  --text: #f5f5f4;
+  --dim: #a8a29e;
+  --accent: #34d399;
+  --warn: #fbbf24;
+  --bad: #fca5a5;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+.notice {
+  margin: 4rem auto;
+  max-width: 30rem;
+  text-align: center;
+  color: var(--dim);
+}
+.notice.error {
+  color: var(--bad);
+}
+
+/* Layout: a fixed list of screens on the left, the current one on the right. */
+.shell {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 1rem 0.75rem;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+  overflow-y: auto;
+}
+.sidebar .brand {
+  margin: 0 0.5rem 1rem;
+  font-weight: 600;
+}
+.sidebar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sidebar .group {
+  margin: 1rem 0.5rem 0.25rem;
+  color: var(--dim);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sidebar button {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: none;
+  color: var(--dim);
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar button:hover,
+.sidebar button.current {
+  background: var(--line);
+  color: var(--text);
+}
+.sidebar-foot {
+  margin-top: auto;
+  padding: 1rem 0.5rem 0;
+  display: grid;
+  gap: 0.5rem;
+  color: var(--dim);
+  font-size: 13px;
+}
+.sidebar-foot p {
+  margin: 0;
+}
+.sidebar-foot button {
+  padding-left: 0;
+}
+
+.screen {
+  width: 100%;
+  max-width: 54rem;
+  padding: 2rem 2rem 6rem;
+}
+.screen.wide {
+  max-width: none;
+}
+.screen > header {
+  margin-bottom: 1.5rem;
+}
+.screen h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.screen > header p {
+  margin: 0.25rem 0 0;
+  color: var(--dim);
+}
+
+/* Form controls. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+.grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid.section-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.field {
+  margin-bottom: 0.9rem;
+}
+.field label,
+.rows > legend {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--dim);
+  font-size: 12px;
+}
+input:not([type="checkbox"]),
+select,
+textarea {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--panel);
+}
+textarea {
+  resize: vertical;
+}
+textarea.mono {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.hint {
+  margin: 0.25rem 0 0.9rem;
+  color: var(--dim);
+  font-size: 12px;
+}
+.field .hint {
+  margin-bottom: 0;
+}
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  cursor: pointer;
+}
+
+/* Editable lists. */
+.rows {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+}
+.row-body {
+  flex: 1;
+  min-width: 0;
+}
+.row .row .row-body,
+.row-body > .grid,
+.row-body > .field {
+  margin-bottom: 0;
+}
+.row-body:has(.field) {
+  padding: 0.75rem 0.75rem 0;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.row-actions {
+  display: flex;
+  gap: 0.15rem;
+  padding-top: 0.2rem;
+}
+button.icon {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+button.icon:hover:not(:disabled) {
+  background: var(--line);
+  color: var(--text);
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+button.add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px dashed var(--line);
+  border-radius: 0.4rem;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+button.add:hover {
+  color: var(--text);
+}
+
+/* The save strip, stuck to the bottom of the window. */
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  margin: 2rem -0.5rem 0;
+  padding: 0.75rem 0.5rem;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.save-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.status {
+  margin-right: auto;
+  color: var(--dim);
+  font-size: 13px;
+}
+.status.draft {
+  color: var(--accent);
+}
+.status.unsaved {
+  color: var(--warn);
+}
+button.primary,
+button.quiet {
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--line);
+  background: none;
+  cursor: pointer;
+}
+button.primary {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+}
+button.danger {
+  color: var(--bad);
+}
+.issues {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.75rem 0.6rem 1.75rem;
+  border: 1px solid color-mix(in oklab, var(--bad) 40%, transparent);
+  border-radius: 0.4rem;
+  color: var(--bad);
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: static;
+    height: auto;
+  }
+  .grid,
+  .grid.three {
+    grid-template-columns: 1fr;
+  }
+  .screen {
+    padding: 1.25rem 1rem 6rem;
+  }
+}
+
+/* Lists of files (projects, posts) and images. */
+.files,
+.media {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.files li,
+.media li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+button.file-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+button.file-name:hover {
+  text-decoration: underline;
+}
+.file-name.gone {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+.file-slug {
+  color: var(--dim);
+  font-size: 12px;
+}
+.badge {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: var(--warn);
+  font-size: 11px;
+}
+.badge.held {
+  color: var(--dim);
+}
+.new-file {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  max-width: 28rem;
+}
+.new-file .field {
+  flex: 1;
+  margin-bottom: 0;
+}
+p.issues {
+  padding-left: 0.75rem;
+  max-width: 28rem;
+  margin-top: 0.75rem;
+}
+button.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+/* Editor on the left, preview on the right. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.split .site-frame {
+  position: sticky;
+  top: 1rem;
+}
+.site-frame {
+  display: flex;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: #000;
+  overflow: hidden;
+}
+.site-frame iframe {
+  display: block;
+  height: calc(100vh - 11rem);
+  border: 0;
+  background: var(--bg);
+}
+
+.toggles {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.toggles .hint {
+  margin: 0;
+}
+.toggle {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+.toggle button {
+  padding: 0.3rem 0.7rem;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  text-transform: capitalize;
+  cursor: pointer;
+}
+.toggle button[aria-pressed="true"] {
+  background: var(--line);
+  color: var(--text);
+}
+
+.upload {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+.upload input {
+  display: none;
+}
+.thumb {
+  width: 4rem;
+  height: 3rem;
+  border-radius: 0.3rem;
+  background: var(--panel);
+  object-fit: cover;
+}
+.media-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+@media (max-width: 1000px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Publish screen. */
+.screen h2 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1rem;
+}
+.files code {
+  font-size: 13px;
+}
+.files li > button:last-child {
+  margin-left: auto;
+}
+.commit-message {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--panel);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.deploy {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+}
+.deploy.live {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.deploy.failed {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.sidebar-foot button.publish-link {
+  color: var(--accent);
+}

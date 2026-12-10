@@ -1,10 +1,8 @@
 import { TechIcon } from "@/components/tech-icon";
-import { getSite } from "@/lib/content";
 
 // Two rows sliding in opposite directions. Each row renders its list twice and moves by half its
 // width, so the loop has no visible seam. Hovering a row pauses it.
-export function StackMarquee() {
-  const { stack } = getSite();
+export function StackMarquee({ stack }: { stack: string[] }) {
   const half = Math.ceil(stack.length / 2);
 
   return (

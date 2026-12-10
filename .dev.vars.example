@@ -3,3 +3,9 @@
 HASH_SECRET=change-me
 # Lets the site on localhost:3000 call the local API.
 ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8795
+
+# The admin, for local work: no login, at http://localhost:8795/api/<ADMIN_SLUG>/.
+# "dev" is only honoured on localhost or 127.0.0.1. To try the real login locally, run
+# `node scripts/admin-credentials.mjs --local`, which writes its own values to .dev.vars.
+ADMIN_AUTH=dev
+ADMIN_SLUG=local-admin-placeholder

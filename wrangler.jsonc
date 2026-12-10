@@ -14,16 +14,25 @@
     // Lets the Worker check that a reported path is a real page.
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // Send /api/* to the Worker; everything else is served straight from out/.
-    "run_worker_first": ["/api/*"]
+    // Send /api/* to the Worker; everything else is served straight from out/, except the
+    // admin's files in out/_admin, which the Worker hands only to the signed-in owner.
+    "run_worker_first": ["/api/*", "/_admin/*"]
   },
   // At most 30 visit reports a minute from one address.
-  "ratelimits": [{ "name": "PULSE_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
+  "ratelimits": [
+    { "name": "PULSE_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
+    // At most 60 admin saves, publishes or sign-in attempts a minute.
+    { "name": "ADMIN_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+  ],
   // Daily clean-up of old visitor hashes.
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
     // Sites allowed to call the API. Local development adds localhost in .dev.vars.
-    "ALLOWED_ORIGINS": "https://vishuu.com,https://www.vishuu.com"
+    "ALLOWED_ORIGINS": "https://vishuu.com,https://www.vishuu.com",
+    // Where the admin commits what it publishes. It also needs the GITHUB_TOKEN secret.
+    "GITHUB_REPO": "VishuThePlayer/portfolio",
+    "GITHUB_BRANCH": "main"
+    // There is no admin until its secrets are set. See "The admin page" in the README.
   },
   "d1_databases": [
     {

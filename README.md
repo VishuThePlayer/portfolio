@@ -91,6 +91,80 @@ shows its chart only once the last 7 days have at least `insights.minVisitors` v
 `content/seed/site.json`; 0 always shows it). Below that it says the site is just getting started.
 Everything is still counted, and `/insights` always shows the real numbers.
 
+## The admin page
+The site has an admin for editing its content. It is off by default, and stays off until its
+secrets are set: without them every address it could have answers 404 exactly like a page that
+doesn't exist. Nothing on the site links to it or names it.
+
+- **Where it is.** At `/api/<ADMIN_SLUG>/`, where `ADMIN_SLUG` is a secret. Its pages and scripts are not
+  files on the site: the Worker writes the sign-in form itself, and hands the admin's script (kept in
+  `out/_admin`, which is never served directly) only to a signed-in browser.
+- **Signing in.** `ADMIN_AUTH=password`: a username and password. The password is stored only as a salted
+  hash keyed with a second secret (the pepper). A sign-in gives a session cookie that scripts can't read
+  (`HttpOnly`, `Secure`, `SameSite=Strict`), lasts four hours, and ends on the server when you sign out.
+- **Guessing.** Five failures from one address in 15 minutes lock that address out; ten failures from
+  anywhere in an hour, or thirty in a day, lock sign-in for everyone until the window passes. While
+  locked, nothing is checked, so even the right password is refused. A wrong username and a wrong
+  password get the same answer after the same work.
+- **One-time codes (optional).** With `ADMIN_TOTP_SECRET` set, signing in also needs the six-digit code
+  from an authenticator app, and each code works once.
+- **Changes.** Every change must come from the admin page itself (same `Origin`, JSON, an `X-Admin`
+  header) and is rate-limited.
+
+The code is in `worker/lib/auth.ts`, `login.ts` and `session.ts`, and `worker/routes/admin/`.
+
+### Turning it on (once, by the owner)
+```bash
+npm run admin:credentials -- --set          # add --totp for one-time codes
+```
+It asks for a username and a password, makes up the address and the other secrets, stores them with
+`wrangler secret put`, and prints your admin address. Without `--set` it only prints the values, for
+you to store yourself. To change the password later: `npm run admin:credentials -- --set --keep-address`
+(this also signs every browser out).
+
+To turn the admin off again, delete any one of the secrets, e.g. `npx wrangler secret delete ADMIN_AUTH`.
+
+If sign-in is locked and you can't wait, clear the count:
+`npx wrangler d1 execute portfolio --remote --command "DELETE FROM login_attempts"`.
+To sign every browser out: `... --command "DELETE FROM admin_sessions"`.
+
+### Publishing
+Content stays in git. The admin keeps unpublished edits as drafts in D1, and **Publish** turns every
+draft that isn't held back into one commit on `main` (through GitHub's API), which the deploy workflow
+builds like any other push. If a file changed on GitHub after it was edited in the admin, or `main` moves
+while publishing, nothing is committed and the admin says so. To undo a publish, revert its commit.
+
+Publishing needs one more secret, a fine-grained GitHub token limited to this repository with
+**Contents: read and write** and nothing else (`npx wrangler secret put GITHUB_TOKEN`). Without it the
+Publish screen only shows what would be committed. The repository and branch are `GITHUB_REPO` and
+`GITHUB_BRANCH` in `wrangler.jsonc`.
+
+After a publish the admin shows the previous content until the deploy finishes and the page is reloaded,
+because it reads the published content from a snapshot made at build time.
+
+`ADMIN_AUTH=access` is an alternative to the password: Cloudflare Access guards `/api/<ADMIN_SLUG>*`
+and the Worker verifies Access's signed token itself. It needs `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and
+`OWNER_EMAIL`.
+
+### Locally
+`.dev.vars.example` sets `ADMIN_AUTH=dev`: no login, and only honoured when the request's hostname is
+`localhost` or `127.0.0.1` (`npm run api` keeps the real local hostname for this reason). To try the
+real login locally, run `npm run admin:credentials -- --local`, which writes test secrets to `.dev.vars`.
+
+The admin is not part of `npm run dev`. Build it and open it through the API:
+
+```bash
+npm run build        # the site, then the admin into out/_admin
+npm run api          # then open http://localhost:8795/api/<ADMIN_SLUG>/
+npm run admin:build  # after changing files in admin/, rebuilds only the admin
+```
+
+To check a round trip without GitHub, `npm run admin:apply-drafts` (with the API running) writes the
+local drafts into `content/seed` and `public/media` as a publish would; then `npm run build`.
+
+The admin's code is in `admin/`. It is bundled on its own by `scripts/build-admin.mjs`, apart from
+the site, so that no public file contains or links to it.
+
 ## Build and deploy
 `npm run build` writes the static site to `out/`.
 

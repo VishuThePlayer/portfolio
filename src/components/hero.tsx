@@ -5,12 +5,9 @@ import { iconButton } from "@/components/icon-button";
 import { RoleRotator } from "@/components/role-rotator";
 import { Scribble } from "@/components/scribble";
 import { SocialIcon } from "@/components/social-icon";
-import { getSite } from "@/lib/content";
 import type { Profile, Social } from "@/lib/content/schema";
 
-export function Hero() {
-  const { profile, socials } = getSite();
-
+export function Hero({ profile, socials }: { profile: Profile; socials: Social[] }) {
   return (
     <header className="pt-4 pb-10 sm:pt-6">
       <Banner bannerSrc={profile.bannerSrc} />

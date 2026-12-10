@@ -1,11 +1,9 @@
-import { getExperience } from "@/lib/content";
+import type { Job } from "@/lib/content/schema";
 
-export function Experience() {
-  const experience = getExperience();
-
+export function Experience({ jobs }: { jobs: Job[] }) {
   return (
     <ol className="space-y-10">
-      {experience.map((job) => (
+      {jobs.map((job) => (
         <li key={job.company} className="relative border-l border-border pl-6">
           <span aria-hidden="true" className="absolute top-1.5 -left-[5px] size-2.5 rounded-full bg-accent" />
 

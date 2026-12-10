@@ -5,8 +5,38 @@ export type Env = {
   ASSETS: Fetcher;
   /** Caps how often one address can report a visit. */
   PULSE_LIMIT: RateLimit;
+  /** Caps how often the admin can save or publish. */
+  ADMIN_LIMIT: RateLimit;
   /** Secret that keys the visitor hash. Set with `wrangler secret put`; locally it lives in .dev.vars. */
   HASH_SECRET: string;
   /** Comma-separated sites allowed to call the API, e.g. "https://vishuu.com,https://www.vishuu.com". */
   ALLOWED_ORIGINS: string;
+
+  // The admin. All optional: until they are set there is no admin, only 404s. See "The admin page" in the README.
+
+  /** How the owner signs in: "password", "access" (Cloudflare Access) or "dev" (localhost only). */
+  ADMIN_AUTH?: string;
+  /** Secret. The admin is at /api/<ADMIN_SLUG>/. 16 to 64 lowercase letters, digits and dashes. */
+  ADMIN_SLUG?: string;
+  /** Secrets for "password", all written by scripts/admin-credentials.mjs. */
+  ADMIN_USERNAME?: string;
+  ADMIN_PASSWORD_HASH?: string;
+  ADMIN_PEPPER?: string;
+  /** Signs session cookies. Changing it signs everyone out. */
+  SESSION_SECRET?: string;
+  /** Optional: turns on one-time codes from an authenticator app as a second step. */
+  ADMIN_TOTP_SECRET?: string;
+
+  /** Secret. A fine-grained GitHub token for this repository only, with Contents read and write. Without it, publishing only does dry runs. */
+  GITHUB_TOKEN?: string;
+  /** The repository publishes are committed to, as "owner/name". */
+  GITHUB_REPO?: string;
+  /** The branch that deploys. Defaults to "main". */
+  GITHUB_BRANCH?: string;
+  /** The Zero Trust team's address, e.g. "myteam.cloudflareaccess.com". */
+  ACCESS_TEAM_DOMAIN?: string;
+  /** The Access application's audience tag. */
+  ACCESS_AUD?: string;
+  /** The only email address allowed into the admin. */
+  OWNER_EMAIL?: string;
 };

@@ -1,0 +1,31 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+
+// Test helpers that need Node. Plain JavaScript, because the Worker's TypeScript settings have no Node types.
+
+/** An in-memory SQLite database with the real migrations applied, behind the part of the D1 interface the Worker uses. */
+export function createTestDb() {
+  const db = new DatabaseSync(":memory:");
+  for (const file of readdirSync("worker/migrations").sort()) {
+    db.exec(readFileSync(`worker/migrations/${file}`, "utf8"));
+  }
+
+  const statement = (sql, values = []) => ({
+    bind: (...bound) => statement(sql, bound),
+    first: async () => db.prepare(sql).get(...values) ?? null,
+    all: async () => ({ success: true, results: db.prepare(sql).all(...values), meta: {} }),
+    run: async () => ({ success: true, results: [], meta: { changes: Number(db.prepare(sql).run(...values).changes) } }),
+  });
+
+  return {
+    prepare: (sql) => statement(sql),
+    batch: async (statements) => {
+      const results = [];
+      for (const each of statements) results.push(await each.run());
+      return results;
+    },
+  };
+}
+
+/** Reads a file from the repository, e.g. a seed file to use as a valid example. */
+export const readRepoFile = (path) => readFileSync(path, "utf8");
