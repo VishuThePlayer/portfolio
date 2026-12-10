@@ -8,7 +8,7 @@ import { isPage } from "../lib/pages";
 import { isBot } from "../lib/visitor";
 
 // Letters, digits, dashes, underscores and slashes only; no files, query strings or odd characters.
-const BodySchema = z.object({ path: z.string().max(100).regex(/^\/[a-zA-Z0-9\-_/]*$/) });
+const BodySchema = z.object({ path: z.string().max(100).regex(/^\/(?:[a-zA-Z0-9\-_]+(?:\/[a-zA-Z0-9\-_]+)*\/?)?$/) });
 
 export const pulse = new Hono<{ Bindings: Env }>();
 
