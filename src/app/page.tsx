@@ -10,10 +10,11 @@ import { PostList } from "@/components/post-list";
 import { ProjectGrid } from "@/components/projects";
 import { Section } from "@/components/section";
 import { SeeAll } from "@/components/see-all";
+import { hasSponsorContent, SponsorSummary } from "@/components/sponsors";
 import { StackMarquee } from "@/components/stack-marquee";
 import { TestimonialList } from "@/components/testimonials";
 import { Toolbox } from "@/components/toolbox";
-import { getEducation, getExperience, getPosts, getProjects, getSite, getTestimonials, getUses } from "@/lib/content";
+import { getEducation, getExperience, getPosts, getProjects, getSite, getSponsors, getTestimonials, getUses } from "@/lib/content";
 import type { SectionId } from "@/lib/content/schema";
 import { Page } from "@/components/page";
 
@@ -72,6 +73,10 @@ const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
         {testimonials.length > HOME_TESTIMONIALS && <SeeAll href="/testimonials" label="All testimonials" />}
       </>
     );
+  },
+  sponsors: () => {
+    const sponsors = getSponsors();
+    return hasSponsorContent(sponsors) ? <SponsorSummary sponsors={sponsors} /> : null;
   },
   contact: () => <ContactForm email={getSite().profile.email} />,
 };

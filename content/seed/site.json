@@ -121,6 +121,11 @@
       "enabled": true
     },
     {
+      "id": "sponsors",
+      "title": "Sponsors",
+      "enabled": true
+    },
+    {
       "id": "contact",
       "title": "Say hello",
       "enabled": true

@@ -13,6 +13,7 @@ as drafts in the database, and publishing writes them here in one commit.
 | `seed/education.json` | School and achievements |
 | `seed/uses.json` | Toolbox row on the home page and the /uses page |
 | `seed/testimonials.json` | What people said about working with you. Empty (`[]`) hides the home section and keeps `/testimonials` out of the menus |
+| `seed/sponsors.json` | Sponsor tiers (each with a link to its payment page) and the names of backers. With no tiers and no backers the home section and `/sponsor` stay hidden |
 | `seed/projects/*.md` | One file per project: frontmatter for the card, body for the case study |
 | `seed/posts/*.md` | Published blog posts |
 | `drafts/*.md` | Your private drafts. Git ignores this folder, so it never reaches GitHub, and drafts only show while running `npm run dev` |

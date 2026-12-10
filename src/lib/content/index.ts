@@ -11,6 +11,7 @@ import {
   PostMetaSchema,
   ProjectMetaSchema,
   SiteSchema,
+  SponsorsSchema,
   TestimonialSchema,
   UsesSchema,
   type Post,
@@ -53,6 +54,7 @@ export const getSite = () => readJson("site.json", SiteSchema);
 export const getExperience = () => readJson("experience.json", JobSchema.array());
 export const getEducation = () => readJson("education.json", EducationSchema);
 export const getUses = () => readJson("uses.json", UsesSchema);
+export const getSponsors = () => readJson("sponsors.json", SponsorsSchema);
 export const getTestimonials = () => readJson("testimonials.json", TestimonialSchema.array());
 
 export function getProjects(): Project[] {

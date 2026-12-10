@@ -9,6 +9,7 @@ import {
   type Project,
   type SectionId,
   type Site,
+  type Sponsors,
   type Testimonial,
   type Uses,
 } from "../../shared/content/schema";
@@ -22,11 +23,12 @@ import { PostList } from "@/components/post-list";
 import { ProjectGrid } from "@/components/projects";
 import { Section } from "@/components/section";
 import { SeeAll } from "@/components/see-all";
+import { hasSponsorContent, SponsorSummary } from "@/components/sponsors";
 import { StackMarquee } from "@/components/stack-marquee";
 import { TestimonialList } from "@/components/testimonials";
 import { Toolbox } from "@/components/toolbox";
 import { navPages } from "@/lib/nav-pages";
-import { TESTIMONIALS_PATH } from "../editors/people";
+import { SPONSORS_PATH, TESTIMONIALS_PATH } from "../editors/people";
 import { SITE_PATH } from "../editors/site";
 import { EDUCATION_PATH, EXPERIENCE_PATH, USES_PATH } from "../editors/work";
 import { useContent, type MarkdownValue } from "../store";
@@ -100,7 +102,8 @@ function Home() {
   const uses = content.value<Uses>(USES_PATH);
   const testimonials = content.value<Testimonial[]>(TESTIMONIALS_PATH);
   const { projects, posts } = useProjectsAndPosts();
-  const optionalPages = { hasPosts: posts.length > 0, hasTestimonials: testimonials.length > 0 };
+  const sponsors = content.value<Sponsors>(SPONSORS_PATH);
+  const optionalPages = { hasPosts: posts.length > 0, hasTestimonials: testimonials.length > 0, hasSponsors: hasSponsorContent(sponsors) };
 
   const sectionContent: Record<SectionId, () => ReactNode> = {
     stack: () => <StackMarquee stack={site.stack} />,
@@ -140,6 +143,7 @@ function Home() {
           {testimonials.length > 2 && <SeeAll href="/testimonials" label="All testimonials" />}
         </>
       ) : null,
+    sponsors: () => (hasSponsorContent(sponsors) ? <SponsorSummary sponsors={sponsors} /> : null),
     contact: () => <ContactForm email={site.profile.email} disabled />,
   };
 

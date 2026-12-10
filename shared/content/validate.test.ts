@@ -71,6 +71,17 @@ describe("validateFile", () => {
     expect(validateFile(path, JSON.stringify([{ ...testimonial, href: "javascript:alert(1)" }]))[0]).toMatch(/^0\.href: /);
   });
 
+  it("checks sponsors, and accepts none at all", () => {
+    const path = "content/seed/sponsors.json";
+    const tier = { name: "Coffee", price: "₹200 once", description: "Thanks!", href: "https://example.com/pay" };
+    const file = (tiers: unknown[], backers: unknown[] = []) => JSON.stringify({ intro: "", tiers, backers });
+    expect(validateFile(path, file([]))).toEqual([]);
+    expect(validateFile(path, file([tier], [{ name: "A Backer" }]))).toEqual([]);
+    expect(validateFile(path, file([{ ...tier, href: "upi://pay?pa=someone" }]))[0]).toMatch(/^tiers\.0\.href: /);
+    expect(validateFile(path, file([{ ...tier, price: "" }]))[0]).toMatch(/^tiers\.0\.price: /);
+    expect(validateFile(path, file([], [{ name: "" }]))[0]).toMatch(/^backers\.0\.name: /);
+  });
+
   it("refuses text over the size cap", () => {
     expect(validateFile(POST_PATH, post("x".repeat(MAX_TEXT_BYTES)))).toEqual(["The file is larger than 200 KB."]);
   });
