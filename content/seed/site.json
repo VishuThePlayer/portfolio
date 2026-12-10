@@ -6,7 +6,7 @@
     "location": "Bengaluru, India",
     "email": "vishubissa.s@gmail.com",
     "siteUrl": "https://vishuu.com",
-    "available": true,
+    "available": false,
     "headline": "I build backends that stay up and products people pay for.",
     "roles": [
       "backends that stay up",
