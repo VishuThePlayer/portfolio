@@ -3,6 +3,11 @@
 {
   "name": "portfolio",
   "main": "worker/index.ts",
+  // Cloudflare creates the DNS records and certificates for these. The vishuu.com zone must be active.
+  "routes": [
+    { "pattern": "vishuu.com", "custom_domain": true },
+    { "pattern": "www.vishuu.com", "custom_domain": true }
+  ],
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./out",
