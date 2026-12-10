@@ -16,6 +16,8 @@ export const sectionIds = [
   "writing",
   "toolbox",
   "education",
+  "testimonials",
+  "sponsors",
   "contact",
 ] as const;
 export type SectionId = (typeof sectionIds)[number];
@@ -76,6 +78,34 @@ export const UsesSchema = z.object({
   ),
 });
 
+// Something a real person said about working with the owner, quoted with their permission.
+export const TestimonialSchema = z.object({
+  name: z.string().min(1),
+  /** Who they are, e.g. "Engineering Manager, Acme". */
+  role: z.string(),
+  quote: z.string().min(1),
+  /** Their profile, or where they said it. */
+  href: z.url().optional(),
+});
+
+// Ways to support the owner's work, and the people who have. Payments happen on the linked
+// service; this site only shows the links and the names entered here.
+export const SponsorsSchema = z.object({
+  /** A line or two above the tiers on /sponsor. */
+  intro: z.string(),
+  tiers: z.array(
+    z.object({
+      name: z.string().min(1),
+      /** As it should read, e.g. "₹500 a month". */
+      price: z.string().min(1),
+      description: z.string(),
+      /** The payment page for this tier, on GitHub Sponsors, Razorpay or similar. */
+      href: z.url(),
+    }),
+  ),
+  backers: z.array(z.object({ name: z.string().min(1), href: z.url().optional() })),
+});
+
 // Frontmatter of a project Markdown file. The body below the frontmatter is the case study.
 export const ProjectMetaSchema = z.object({
   name: z.string().min(1),
@@ -102,5 +132,7 @@ export type Social = Site["socials"][number];
 export type Job = z.infer<typeof JobSchema>;
 export type Education = z.infer<typeof EducationSchema>;
 export type Uses = z.infer<typeof UsesSchema>;
+export type Testimonial = z.infer<typeof TestimonialSchema>;
+export type Sponsors = z.infer<typeof SponsorsSchema>;
 export type Project = z.infer<typeof ProjectMetaSchema> & { slug: string; body: string };
 export type Post = z.infer<typeof PostMetaSchema> & { slug: string; body: string; draft: boolean; readingMinutes: number };

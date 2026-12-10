@@ -15,7 +15,19 @@ export type Insights = {
   since: string | null;
 };
 
-export type PulseResponse = { insights: Insights };
+/** One day of the GitHub contribution calendar. `level` is GitHub's own shade, 0 (none) to 4. */
+export type ContributionDay = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
+
+/** The last year of contributions, oldest day first, for the account in `login`. */
+export type GithubStats = { login: string; days: ContributionDay[]; updatedAt: string };
+
+/** Null fields mean the account has not taken part in a rated contest. */
+export type CodeforcesStats = { handle: string; rating: number | null; maxRating: number | null; rank: string | null; updatedAt: string };
+
+/** Each is null when it isn't set up, or its last successful refresh is too old to show. */
+export type CodingStats = { github: GithubStats | null; codeforces: CodeforcesStats | null };
+
+export type PulseResponse = { insights: Insights } & CodingStats;
 
 /** A page and how many times it was viewed in the chosen range. */
 export type TopPage = { path: string; views: number };

@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { isSafeHref, markdownLinks } from "./links";
 import { contentKind, parseMarkdownFile, type ContentKind } from "./parse";
-import { EducationSchema, JobSchema, PostMetaSchema, ProjectMetaSchema, SiteSchema, UsesSchema } from "./schema";
+import { EducationSchema, JobSchema, PostMetaSchema, ProjectMetaSchema, SiteSchema, SponsorsSchema, TestimonialSchema, UsesSchema } from "./schema";
 
 // The one check every content file passes through: at build time, in the admin form before saving,
 // and in the Worker before a draft is stored or published.
@@ -16,6 +16,8 @@ const schemas = {
   experience: JobSchema.array(),
   education: EducationSchema,
   uses: UsesSchema,
+  testimonials: TestimonialSchema.array(),
+  sponsors: SponsorsSchema,
   project: ProjectMetaSchema,
   post: PostMetaSchema,
 } satisfies Record<Exclude<ContentKind, "media">, z.ZodType>;
@@ -40,7 +42,7 @@ export function validateFile(path: string, content: string, encoding: Encoding =
   return kind === "project" || kind === "post" ? validateMarkdown(kind, content) : validateJson(kind, content);
 }
 
-function validateJson(kind: "site" | "experience" | "education" | "uses", text: string): string[] {
+function validateJson(kind: Exclude<ContentKind, "project" | "post" | "media">, text: string): string[] {
   let value: unknown;
   try {
     value = JSON.parse(text);

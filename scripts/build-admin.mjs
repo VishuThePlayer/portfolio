@@ -29,7 +29,8 @@ await build({
   sourcemap: false,
   legalComments: "none",
   jsx: "automatic",
-  define: { "process.env.NODE_ENV": '"production"' },
+  // The second one is read by src/lib/api.ts, which the preview's contact form pulls in.
+  define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_API_URL": "undefined" },
   // The preview draws the site's own components, which expect Next's link; here a plain <a> will do.
   alias: { "next/link": "./admin/shims/link.tsx" },
   logLevel: "warning",

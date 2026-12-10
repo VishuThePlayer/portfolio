@@ -9,9 +9,11 @@ import {
   type Project,
   type SectionId,
   type Site,
+  type Sponsors,
+  type Testimonial,
   type Uses,
 } from "../../shared/content/schema";
-import { ContactBlock } from "@/components/contact-block";
+import { ContactForm } from "@/components/contact-form";
 import { Education } from "@/components/education";
 import { Experience } from "@/components/experience";
 import { Footer } from "@/components/footer";
@@ -21,9 +23,12 @@ import { PostList } from "@/components/post-list";
 import { ProjectGrid } from "@/components/projects";
 import { Section } from "@/components/section";
 import { SeeAll } from "@/components/see-all";
+import { hasSponsorContent, SponsorSummary } from "@/components/sponsors";
 import { StackMarquee } from "@/components/stack-marquee";
+import { TestimonialList } from "@/components/testimonials";
 import { Toolbox } from "@/components/toolbox";
 import { navPages } from "@/lib/nav-pages";
+import { SPONSORS_PATH, TESTIMONIALS_PATH } from "../editors/people";
 import { SITE_PATH } from "../editors/site";
 import { EDUCATION_PATH, EXPERIENCE_PATH, USES_PATH } from "../editors/work";
 import { useContent, type MarkdownValue } from "../store";
@@ -95,7 +100,10 @@ function Home() {
   const jobs = content.value<Job[]>(EXPERIENCE_PATH);
   const education = content.value<EducationContent>(EDUCATION_PATH);
   const uses = content.value<Uses>(USES_PATH);
+  const testimonials = content.value<Testimonial[]>(TESTIMONIALS_PATH);
   const { projects, posts } = useProjectsAndPosts();
+  const sponsors = content.value<Sponsors>(SPONSORS_PATH);
+  const optionalPages = { hasPosts: posts.length > 0, hasTestimonials: testimonials.length > 0, hasSponsors: hasSponsorContent(sponsors) };
 
   const sectionContent: Record<SectionId, () => ReactNode> = {
     stack: () => <StackMarquee stack={site.stack} />,
@@ -128,7 +136,15 @@ function Home() {
         </>
       ) : null,
     education: () => <Education education={education} />,
-    contact: () => <ContactBlock email={site.profile.email} />,
+    testimonials: () =>
+      testimonials.length ? (
+        <>
+          <TestimonialList testimonials={testimonials.slice(0, 2)} />
+          {testimonials.length > 2 && <SeeAll href="/testimonials" label="All testimonials" />}
+        </>
+      ) : null,
+    sponsors: () => (hasSponsorContent(sponsors) ? <SponsorSummary sponsors={sponsors} /> : null),
+    contact: () => <ContactForm email={site.profile.email} disabled />,
   };
 
   const visible = site.sections
@@ -146,7 +162,7 @@ function Home() {
           </Section>
         ))}
       </Page>
-      <Footer profile={site.profile} socials={site.socials} pages={navPages(posts.length > 0)} hasPosts={posts.length > 0} />
+      <Footer profile={site.profile} socials={site.socials} pages={navPages(optionalPages)} hasPosts={optionalPages.hasPosts} />
     </>
   );
 }

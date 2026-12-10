@@ -15,7 +15,7 @@ npm install
 npm run dev          # the site, http://localhost:3000
 ```
 
-### The API (visit counts and, later, the contact form)
+### The API (visit counts and the contact form)
 The API runs in Cloudflare's local simulator, so nothing is deployed and no account or login is needed.
 
 ```bash
@@ -52,6 +52,42 @@ No cookies, and no IP address is stored. A visitor is a keyed hash of their IP a
 the day, so the same person looks different tomorrow and can't be followed. Hashes are deleted after two
 days; only daily totals stay. Crawlers are ignored, and so are visitors who send Do Not Track or Global
 Privacy Control. See `worker/lib/visitor.ts` and `worker/lib/analytics.ts`.
+
+## The contact form
+The home page's last section has a form. A message is checked, stored in the database and shown in the
+admin's **Inbox**; it is deleted after 180 days. The sender's IP address is not stored. With nothing set up
+the form is protected by a hidden field that only bots fill in, a limit of 5 messages a minute per address
+and a cap of 200 stored messages a day. See `worker/routes/contact.ts`.
+
+Two optional extras, each on only when all of its settings exist:
+
+- **Turnstile** (a "are you a person" check). Create a widget for `vishuu.com` in the Cloudflare dashboard,
+  then `npx wrangler secret put TURNSTILE_SITE_KEY` and `npx wrangler secret put TURNSTILE_SECRET_KEY`.
+- **Email** for each message, through [Resend](https://resend.com). Verify a sending domain there, then
+  `npx wrangler secret put RESEND_API_KEY`, and add `CONTACT_FROM` (e.g. `Portfolio <contact@vishuu.com>`)
+  and `CONTACT_TO` (your address) the same way. The email is plain text with the sender as Reply-To.
+
+Try it locally with `npm run api` running:
+
+```bash
+curl -X POST http://localhost:8795/api/contact -H 'content-type: application/json' \
+  -H 'Origin: http://localhost:3000' -d '{"name":"Me","email":"me@example.com","message":"Testing the form."}'
+```
+
+## GitHub and coding stats
+The "On GitHub" section draws the contribution calendar. Out of the box the browser reads it from a public
+proxy (`github-contributions-api.jogruber.de`). Two optional settings make the site's own API fetch the
+numbers instead, every six hours, into the `cache` table; they then arrive with the page's other live numbers.
+
+- **GitHub**: create a token with no scopes or permissions at all (it only reads your own public
+  contribution calendar) and store it with `npx wrangler secret put GITHUB_STATS_TOKEN`. The calendar is
+  used when the token's account is the `handle` in `content/seed/site.json`.
+- **Codeforces**: add `"CODEFORCES_HANDLE": "<your handle>"` to `vars` in `wrangler.jsonc`. Rating tiles
+  appear under the calendar once the account has a rating.
+
+If a refresh fails, the last copy is served for up to two days; after that the site goes back to the proxy
+(and hides the Codeforces tiles). See `worker/lib/github-stats.ts`. To fetch locally, put the settings in
+`.dev.vars` and run `curl http://localhost:8795/cdn-cgi/handler/scheduled`.
 
 ## The opening intro
 The home page opens with a short sequence: one very large hello after another, in nine languages and seven

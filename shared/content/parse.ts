@@ -3,13 +3,15 @@ import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 // Reading and writing the content files' formats. No Node APIs, so the build, the Worker and the
 // admin page in the browser can all use it.
 
-export type ContentKind = "site" | "experience" | "education" | "uses" | "project" | "post" | "media";
+export type ContentKind = "site" | "experience" | "education" | "uses" | "testimonials" | "sponsors" | "project" | "post" | "media";
 
 const jsonFiles: Record<string, ContentKind> = {
   "content/seed/site.json": "site",
   "content/seed/experience.json": "experience",
   "content/seed/education.json": "education",
   "content/seed/uses.json": "uses",
+  "content/seed/testimonials.json": "testimonials",
+  "content/seed/sponsors.json": "sponsors",
 };
 
 const PROJECT_PATH = /^content\/seed\/projects\/[a-z0-9-]+\.md$/;

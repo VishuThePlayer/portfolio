@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { PulseResponse } from "../../shared/pulse";
 import type { Env } from "../env";
 import { readInsights, recordVisit } from "../lib/analytics";
+import { readCodingStats } from "../lib/github-stats";
 import { isPage } from "../lib/pages";
 import { isBot } from "../lib/visitor";
 
@@ -37,6 +38,7 @@ pulse.post("/", bodyLimit({ maxSize: 1024 }), async (c) => {
     await recordVisit(c.env.DB, c.env.HASH_SECRET, { path, ip, userAgent });
   }
 
-  const response: PulseResponse = { insights: await readInsights(c.env.DB) };
+  const [insights, codingStats] = await Promise.all([readInsights(c.env.DB), readCodingStats(c.env)]);
+  const response: PulseResponse = { insights, ...codingStats };
   return c.json(response);
 });

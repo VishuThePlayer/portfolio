@@ -1,4 +1,6 @@
-export type ContributionDay = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
+import type { ContributionDay } from "../../shared/pulse";
+
+export type { ContributionDay };
 
 export type ContributionStats = {
   total: number;
