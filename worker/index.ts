@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import type { Env } from "./env";
 import { pruneVisitorHashes } from "./lib/analytics";
@@ -28,6 +29,8 @@ app.route("/api/insights", insights);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 app.onError((error, c) => {
+  // Errors raised on purpose, such as an oversized body, keep their own status.
+  if (error instanceof HTTPException) return error.getResponse();
   console.error(error);
   return c.json({ error: "Something went wrong" }, 500);
 });
