@@ -4,8 +4,6 @@ import { visitorHash } from "./visitor";
 
 // Visitor hashes only need to live for the day they count towards, so they're pruned shortly after.
 const KEEP_VISITOR_HASHES_DAYS = 2;
-// Pruning runs on about 1 in 50 visits instead of every one, which keeps a visit to two writes.
-const PRUNE_CHANCE = 0.02;
 
 type Visit = { path: string; ip: string; userAgent: string };
 
@@ -31,11 +29,12 @@ export async function recordVisit(db: D1Database, secret: string, visit: Visit, 
       )
       .bind(day, visit.path),
   ]);
+}
 
-  if (Math.random() < PRUNE_CHANCE) {
-    const cutoff = lastDays(KEEP_VISITOR_HASHES_DAYS, now)[0];
-    await db.prepare("DELETE FROM visitors_daily WHERE date < ?").bind(cutoff).run();
-  }
+// Run once a day by the cron trigger, so old hashes go even when nobody visits.
+export async function pruneVisitorHashes(db: D1Database, now = new Date()): Promise<void> {
+  const cutoff = lastDays(KEEP_VISITOR_HASHES_DAYS, now)[0];
+  await db.prepare("DELETE FROM visitors_daily WHERE date < ?").bind(cutoff).run();
 }
 
 type StatsRow = { date: string; views: number; visitors: number };

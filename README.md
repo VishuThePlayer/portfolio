@@ -29,7 +29,7 @@ Try it:
 ```bash
 curl http://localhost:8795/api/health
 curl -X POST http://localhost:8795/api/pulse -H 'content-type: application/json' \
-  -H 'User-Agent: Mozilla/5.0 Chrome/120' -d '{"path":"/"}'
+  -H 'User-Agent: Mozilla/5.0 Chrome/120' -H 'Origin: http://localhost:3000' -d '{"path":"/"}'
 curl 'http://localhost:8795/api/insights?days=30'     # 7, 30 or 90
 ```
 
