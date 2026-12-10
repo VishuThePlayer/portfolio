@@ -27,3 +27,14 @@ export type DraftsResponse = { drafts: DraftSummary[] };
 export type DraftResponse = { draft: Draft };
 /** Sent with status 422 when a file can't be saved or published as it is. */
 export type InvalidResponse = { error: string; issues: string[] };
+
+/**
+ * The published content, written at build time to the admin's private files: every file in
+ * content/seed with its text and git blob id, and the names of the images in public/media.
+ */
+export type Baseline = {
+  /** The commit the site was built from, when known. */
+  commit: string | null;
+  files: Record<string, { text: string; sha: string }>;
+  media: Record<string, { sha: string }>;
+};

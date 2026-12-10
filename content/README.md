@@ -3,8 +3,8 @@
 Everything the site says lives here. It's checked against `shared/content/schema.ts` at build time,
 so a mistake fails the build with a message naming the file.
 
-Later the admin page will keep this content in the database. These files then become the starting
-data that gets imported once.
+These files are the published content. The admin page edits them too: it keeps unpublished changes
+as drafts in the database, and publishing writes them here in one commit.
 
 | File | What it holds |
 |---|---|

@@ -4,16 +4,17 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/build-admin.mjs",
     "start": "next start",
     "lint": "eslint",
-    "deploy": "next build && wrangler deploy",
+    "deploy": "npm run build && wrangler deploy",
     "preview": "npx serve out",
     "api": "wrangler dev --port 8795 --infer-origin-from-routes=false",
     "db:migrate": "wrangler d1 migrations apply portfolio --local",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "vitest run",
-    "admin:credentials": "node --no-warnings scripts/admin-credentials.mjs"
+    "admin:credentials": "node --no-warnings scripts/admin-credentials.mjs",
+    "admin:build": "node scripts/build-admin.mjs"
   },
   "dependencies": {
     "@shikijs/rehype": "^4.6.1",
@@ -46,6 +47,7 @@
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",

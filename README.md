@@ -137,6 +137,17 @@ and the Worker verifies Access's signed token itself. It needs `ACCESS_TEAM_DOMA
 `localhost` or `127.0.0.1` (`npm run api` keeps the real local hostname for this reason). To try the
 real login locally, run `npm run admin:credentials -- --local`, which writes test secrets to `.dev.vars`.
 
+The admin is not part of `npm run dev`. Build it and open it through the API:
+
+```bash
+npm run build        # the site, then the admin into out/_admin
+npm run api          # then open http://localhost:8795/api/<ADMIN_SLUG>/
+npm run admin:build  # after changing files in admin/, rebuilds only the admin
+```
+
+The admin's code is in `admin/`. It is bundled on its own by `scripts/build-admin.mjs`, apart from
+the site, so that no public file contains or links to it.
+
 ## Build and deploy
 `npm run build` writes the static site to `out/`.
 
