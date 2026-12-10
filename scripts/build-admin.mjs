@@ -48,7 +48,8 @@ const filesIn = (folder) =>
 
 const baseline = { commit: process.env.GITHUB_SHA ?? null, files: {}, media: {} };
 for (const path of filesIn("content/seed")) {
-  const bytes = readFileSync(path);
+  // Git stores text with LF line endings (.gitattributes), whatever a Windows checkout has on disk.
+  const bytes = Buffer.from(readFileSync(path, "utf8").replaceAll("\r\n", "\n"));
   baseline.files[path] = { text: bytes.toString("utf8"), sha: blobSha(bytes) };
 }
 for (const path of filesIn("public/media")) {

@@ -38,3 +38,24 @@ export type Baseline = {
   files: Record<string, { text: string; sha: string }>;
   media: Record<string, { sha: string }>;
 };
+
+export type PublishFile = { path: string; action: "add" | "update" | "delete" };
+
+/** What publishing would do now. Also the answer to a dry run. */
+export type PublishPlan = {
+  files: PublishFile[];
+  /** Drafts that are held back and would be left alone. */
+  held: string[];
+  /** The commit message. */
+  message: string;
+};
+
+export type PublishResponse = { commitSha: string; repo: string; files: PublishFile[] };
+
+export type PublishHistoryResponse = {
+  /** False until GITHUB_TOKEN is set; then only dry runs work. */
+  canPublish: boolean;
+  /** "owner/name" on GitHub, for links to commits and build status. */
+  repo: string | null;
+  publishes: { id: number; commitSha: string; paths: string[]; createdAt: string }[];
+};

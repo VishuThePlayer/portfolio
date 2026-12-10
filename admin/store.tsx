@@ -38,6 +38,10 @@ type Content = {
   setHold: (path: string, hold: boolean) => Promise<void>;
   /** Stores an image as a draft of public/media/<name>. Returns what is wrong with it, if anything. */
   uploadImage: (name: string, base64: string) => Promise<string[]>;
+  /** Files with edits that have not been saved as a draft. */
+  unsaved: string[];
+  /** Asks the server for the drafts again, after a publish has removed some. */
+  reloadDrafts: () => Promise<void>;
 };
 
 const ContentContext = createContext<Content | null>(null);
@@ -192,6 +196,11 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       remove,
       setHold,
       uploadImage,
+      unsaved: Object.keys(edits),
+      reloadDrafts: async () => {
+        const fresh = await api.drafts();
+        setLoaded((current) => current && { ...current, drafts: Object.fromEntries(fresh.map((draft) => [draft.path, draft])) });
+      },
     };
   }, [loaded, edits, setDraft, dropEdit]);
 

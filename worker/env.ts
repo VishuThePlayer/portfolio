@@ -26,6 +26,13 @@ export type Env = {
   SESSION_SECRET?: string;
   /** Optional: turns on one-time codes from an authenticator app as a second step. */
   ADMIN_TOTP_SECRET?: string;
+
+  /** Secret. A fine-grained GitHub token for this repository only, with Contents read and write. Without it, publishing only does dry runs. */
+  GITHUB_TOKEN?: string;
+  /** The repository publishes are committed to, as "owner/name". */
+  GITHUB_REPO?: string;
+  /** The branch that deploys. Defaults to "main". */
+  GITHUB_BRANCH?: string;
   /** The Zero Trust team's address, e.g. "myteam.cloudflareaccess.com". */
   ACCESS_TEAM_DOMAIN?: string;
   /** The Access application's audience tag. */

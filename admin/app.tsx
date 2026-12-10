@@ -5,6 +5,7 @@ import { MediaEditor } from "./editors/media";
 import { ProfileEditor, SectionsEditor, SocialsEditor, StackEditor } from "./editors/site";
 import { EducationEditor, ExperienceEditor, UsesEditor } from "./editors/work";
 import { HomePreview } from "./preview/home";
+import { PublishScreen } from "./publish";
 import { ContentProvider, useContent } from "./store";
 
 type Screen = { id: string; title: string; intro: string; render: () => ReactNode; /** Uses the full width, for screens with a preview. */ wide?: boolean };
@@ -21,6 +22,7 @@ const screens: Screen[] = [
   { id: "posts", title: "Posts", intro: "Blog posts. A post is live once it is published and not held back.", render: () => <PostsEditor />, wide: true },
   { id: "media", title: "Media", intro: "Images for posts and projects.", render: () => <MediaEditor /> },
   { id: "preview", title: "Preview", intro: "The home page with your changes.", render: () => <HomePreview />, wide: true },
+  { id: "publish", title: "Publish", intro: "Send your drafts to the live site as one commit.", render: () => <PublishScreen /> },
 ];
 
 export function App() {
@@ -57,6 +59,11 @@ function Shell() {
         </ul>
         <div className="sidebar-foot">
           <p data-testid="draft-count">{draftCount === 0 ? "No drafts" : draftCount === 1 ? "1 draft" : `${draftCount} drafts`}</p>
+          {draftCount > 0 && screen.id !== "publish" && (
+            <button type="button" className="publish-link" onClick={() => setScreenId("publish")}>
+              Review and publish
+            </button>
+          )}
           <a href="/" target="_blank" rel="noreferrer">
             Open the site
           </a>

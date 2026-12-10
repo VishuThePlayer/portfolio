@@ -1,4 +1,15 @@
-import type { Baseline, Draft, DraftInput, DraftResponse, DraftsResponse, InvalidResponse, MeResponse } from "../shared/admin";
+import type {
+  Baseline,
+  Draft,
+  DraftInput,
+  DraftResponse,
+  DraftsResponse,
+  InvalidResponse,
+  MeResponse,
+  PublishHistoryResponse,
+  PublishPlan,
+  PublishResponse,
+} from "../shared/admin";
 
 // Calls to the admin API. Addresses are relative to the page, so the admin's secret address is
 // never written in this code.
@@ -19,7 +30,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   const body: unknown = await response.json().catch(() => null);
   if (response.status === 422) throw new InvalidFileError((body as InvalidResponse).issues);
-  if (!response.ok) throw new Error((body as { error?: string } | null)?.error ?? `Request failed (${response.status})`);
+  if (!response.ok) {
+    const { error, paths } = (body ?? {}) as { error?: string; paths?: string[] };
+    // A publish conflict names the files that changed underneath their drafts.
+    throw new Error([error ?? `Request failed (${response.status})`, ...(paths ?? [])].join(" "));
+  }
   return body as T;
 }
 
@@ -42,5 +57,8 @@ export const api = {
     (await request<DraftResponse>("media", write("POST", { name, content, baseSha }))).draft,
   /** Where the admin can load an uploaded image that isn't published yet. */
   draftImageUrl: (path: string) => new URL(`media?path=${encodeURIComponent(path)}`, location.href).href,
+  publishPlan: () => request<PublishPlan>("publish?dryRun=1", write("POST")),
+  publish: () => request<PublishResponse>("publish", write("POST")),
+  publishHistory: () => request<PublishHistoryResponse>("publish"),
   signOut: () => request<{ ok: true }>("logout", write("POST")),
 };

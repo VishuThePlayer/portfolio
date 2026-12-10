@@ -8,6 +8,7 @@ import { clearSessionCookie, createSession, endAllSessions, endSession } from ".
 import { drafts } from "./drafts";
 import { media } from "./media";
 import { appPage, loginPage } from "./pages";
+import { publish } from "./publish";
 
 export type AdminApp = { Bindings: Env; Variables: { owner: Owner } };
 
@@ -26,12 +27,12 @@ const ASSET_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]*\.(js|css|json)$/;
  */
 export const admin = new Hono<AdminApp>();
 
-// Nothing here may be cached, indexed, or leak its address to another site through a Referer.
+// Nothing here may be cached or indexed, and its address is never sent to another site as a Referer.
 admin.use("*", async (c, next) => {
   await next();
   c.res.headers.set("Cache-Control", "no-store");
   c.res.headers.set("X-Robots-Tag", "noindex, nofollow");
-  c.res.headers.set("Referrer-Policy", "no-referrer");
+  c.res.headers.set("Referrer-Policy", "same-origin");
 });
 
 const isSameOrigin = (request: Request) => request.headers.get("Origin") === new URL(request.url).origin;
@@ -129,6 +130,7 @@ admin.get("/assets/:file", async (c) => {
 
 admin.route("/drafts", drafts);
 admin.route("/media", media);
+admin.route("/publish", publish);
 
 admin.notFound((c) => c.json({ error: "Not found" }, 404));
 admin.onError((error, c) => {

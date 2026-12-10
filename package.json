@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "vitest run",
     "admin:credentials": "node --no-warnings scripts/admin-credentials.mjs",
-    "admin:build": "node scripts/build-admin.mjs"
+    "admin:build": "node scripts/build-admin.mjs",
+    "admin:apply-drafts": "node --no-warnings scripts/apply-drafts.mjs"
   },
   "dependencies": {
     "@shikijs/rehype": "^4.6.1",

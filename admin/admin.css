@@ -482,3 +482,41 @@ button.back {
     grid-template-columns: 1fr;
   }
 }
+
+/* Publish screen. */
+.screen h2 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1rem;
+}
+.files code {
+  font-size: 13px;
+}
+.files li > button:last-child {
+  margin-left: auto;
+}
+.commit-message {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--panel);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.deploy {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+}
+.deploy.live {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.deploy.failed {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.sidebar-foot button.publish-link {
+  color: var(--accent);
+}

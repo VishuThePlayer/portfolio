@@ -28,7 +28,10 @@
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
     // Sites allowed to call the API. Local development adds localhost in .dev.vars.
-    "ALLOWED_ORIGINS": "https://vishuu.com,https://www.vishuu.com"
+    "ALLOWED_ORIGINS": "https://vishuu.com,https://www.vishuu.com",
+    // Where the admin commits what it publishes. It also needs the GITHUB_TOKEN secret.
+    "GITHUB_REPO": "VishuThePlayer/portfolio",
+    "GITHUB_BRANCH": "main"
     // There is no admin until its secrets are set. See "The admin page" in the README.
   },
   "d1_databases": [

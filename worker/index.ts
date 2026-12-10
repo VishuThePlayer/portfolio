@@ -16,7 +16,9 @@ import { pulse } from "./routes/pulse";
 const app = new Hono<{ Bindings: Env }>();
 
 // public/_headers only covers static files. The local dev site reads the API cross-origin, hence the policy.
-app.use("/api/*", secureHeaders({ crossOriginResourcePolicy: "cross-origin" }));
+// "same-origin" rather than the stricter default: with "no-referrer" a browser sends "Origin: null" when
+// the admin's sign-in form is posted, and the form's origin check could never pass.
+app.use("/api/*", secureHeaders({ crossOriginResourcePolicy: "cross-origin", referrerPolicy: "same-origin" }));
 
 // Browsers on other origins (the local dev site on :3000) need CORS; the production site is same-origin.
 app.use("/api/*", (c, next) => {

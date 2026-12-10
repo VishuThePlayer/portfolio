@@ -60,6 +60,8 @@ describe("signing in with a password", () => {
     expect(html).not.toContain("<script");
     expect(page.headers.get("Cache-Control")).toBe("no-store");
     expect(page.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    // Not "no-referrer": that makes browsers post the form with "Origin: null", which the origin check refuses.
+    expect(page.headers.get("Referrer-Policy")).toBe("same-origin");
 
     for (const route of ["/me", "/drafts", "/assets/app.js", "/assets/content.json"]) {
       expect((await get(route)).status).toBe(401);

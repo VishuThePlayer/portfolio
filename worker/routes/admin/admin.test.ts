@@ -90,7 +90,7 @@ describe("the admin in dev mode on localhost", () => {
     expect(await response.json()).toEqual({ name: "dev@localhost", mode: "dev" });
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
-    expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+    expect(response.headers.get("Referrer-Policy")).toBe("same-origin");
   });
 
   it("serves the app page, which names no address", async () => {

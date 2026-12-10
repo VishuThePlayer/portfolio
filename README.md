@@ -128,6 +128,20 @@ If sign-in is locked and you can't wait, clear the count:
 `npx wrangler d1 execute portfolio --remote --command "DELETE FROM login_attempts"`.
 To sign every browser out: `... --command "DELETE FROM admin_sessions"`.
 
+### Publishing
+Content stays in git. The admin keeps unpublished edits as drafts in D1, and **Publish** turns every
+draft that isn't held back into one commit on `main` (through GitHub's API), which the deploy workflow
+builds like any other push. If a file changed on GitHub after it was edited in the admin, or `main` moves
+while publishing, nothing is committed and the admin says so. To undo a publish, revert its commit.
+
+Publishing needs one more secret, a fine-grained GitHub token limited to this repository with
+**Contents: read and write** and nothing else (`npx wrangler secret put GITHUB_TOKEN`). Without it the
+Publish screen only shows what would be committed. The repository and branch are `GITHUB_REPO` and
+`GITHUB_BRANCH` in `wrangler.jsonc`.
+
+After a publish the admin shows the previous content until the deploy finishes and the page is reloaded,
+because it reads the published content from a snapshot made at build time.
+
 `ADMIN_AUTH=access` is an alternative to the password: Cloudflare Access guards `/api/<ADMIN_SLUG>*`
 and the Worker verifies Access's signed token itself. It needs `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and
 `OWNER_EMAIL`.
@@ -144,6 +158,9 @@ npm run build        # the site, then the admin into out/_admin
 npm run api          # then open http://localhost:8795/api/<ADMIN_SLUG>/
 npm run admin:build  # after changing files in admin/, rebuilds only the admin
 ```
+
+To check a round trip without GitHub, `npm run admin:apply-drafts` (with the API running) writes the
+local drafts into `content/seed` and `public/media` as a publish would; then `npm run build`.
 
 The admin's code is in `admin/`. It is bundled on its own by `scripts/build-admin.mjs`, apart from
 the site, so that no public file contains or links to it.
