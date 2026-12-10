@@ -92,20 +92,50 @@ shows its chart only once the last 7 days have at least `insights.minVisitors` v
 Everything is still counted, and `/insights` always shows the real numbers.
 
 ## The admin page
-The admin API lives under `/api/admin` and is off until `ADMIN_AUTH` is set: unset, every admin route
-answers 404, which is how production runs until the owner turns it on.
+The site has an admin for editing its content. It is off by default, and stays off until its
+secrets are set: without them every address it could have answers 404 exactly like a page that
+doesn't exist. Nothing on the site links to it or names it.
 
-- `ADMIN_AUTH=dev` (in `.dev.vars`, see `.dev.vars.example`) lets anyone in, and is honoured only when
-  the request's hostname is `localhost` or `127.0.0.1`. `npm run api` keeps the real local hostname for
-  this reason.
-- `ADMIN_AUTH=access` is for production. A Cloudflare Access application must cover `/admin*` and
-  `/api/admin*` on both hostnames, with a policy that allows only the owner's email. The Worker checks
-  Access's signed token again itself (signature, issuer, audience, expiry and email), so it needs
-  `ACCESS_TEAM_DOMAIN` (e.g. `myteam.cloudflareaccess.com`), `ACCESS_AUD` (the application's audience
-  tag) and `OWNER_EMAIL`. If any of the three is missing the admin stays off.
+- **Where it is.** At `/api/<ADMIN_SLUG>/`, where `ADMIN_SLUG` is a secret. Its pages and scripts are not
+  files on the site: the Worker writes the sign-in form itself, and hands the admin's script (kept in
+  `out/_admin`, which is never served directly) only to a signed-in browser.
+- **Signing in.** `ADMIN_AUTH=password`: a username and password. The password is stored only as a salted
+  hash keyed with a second secret (the pepper). A sign-in gives a session cookie that scripts can't read
+  (`HttpOnly`, `Secure`, `SameSite=Strict`), lasts four hours, and ends on the server when you sign out.
+- **Guessing.** Five failures from one address in 15 minutes lock that address out; ten failures from
+  anywhere in an hour, or thirty in a day, lock sign-in for everyone until the window passes. While
+  locked, nothing is checked, so even the right password is refused. A wrong username and a wrong
+  password get the same answer after the same work.
+- **One-time codes (optional).** With `ADMIN_TOTP_SECRET` set, signing in also needs the six-digit code
+  from an authenticator app, and each code works once.
+- **Changes.** Every change must come from the admin page itself (same `Origin`, JSON, an `X-Admin`
+  header) and is rate-limited.
 
-Every change must also carry an allowed `Origin`, `Content-Type: application/json` and `X-Admin: 1`,
-and is rate-limited. See `worker/lib/auth.ts` and `worker/routes/admin/index.ts`.
+The code is in `worker/lib/auth.ts`, `login.ts` and `session.ts`, and `worker/routes/admin/`.
+
+### Turning it on (once, by the owner)
+```bash
+npm run admin:credentials -- --set          # add --totp for one-time codes
+```
+It asks for a username and a password, makes up the address and the other secrets, stores them with
+`wrangler secret put`, and prints your admin address. Without `--set` it only prints the values, for
+you to store yourself. To change the password later: `npm run admin:credentials -- --set --keep-address`
+(this also signs every browser out).
+
+To turn the admin off again, delete any one of the secrets, e.g. `npx wrangler secret delete ADMIN_AUTH`.
+
+If sign-in is locked and you can't wait, clear the count:
+`npx wrangler d1 execute portfolio --remote --command "DELETE FROM login_attempts"`.
+To sign every browser out: `... --command "DELETE FROM admin_sessions"`.
+
+`ADMIN_AUTH=access` is an alternative to the password: Cloudflare Access guards `/api/<ADMIN_SLUG>*`
+and the Worker verifies Access's signed token itself. It needs `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and
+`OWNER_EMAIL`.
+
+### Locally
+`.dev.vars.example` sets `ADMIN_AUTH=dev`: no login, and only honoured when the request's hostname is
+`localhost` or `127.0.0.1` (`npm run api` keeps the real local hostname for this reason). To try the
+real login locally, run `npm run admin:credentials -- --local`, which writes test secrets to `.dev.vars`.
 
 ## Build and deploy
 `npm run build` writes the static site to `out/`.

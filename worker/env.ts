@@ -12,8 +12,20 @@ export type Env = {
   /** Comma-separated sites allowed to call the API, e.g. "https://vishuu.com,https://www.vishuu.com". */
   ALLOWED_ORIGINS: string;
 
-  /** How the admin signs in: "access" (Cloudflare Access) or "dev" (localhost only). Unset: there is no admin API. */
+  // The admin. All optional: until they are set there is no admin, only 404s. See "The admin page" in the README.
+
+  /** How the owner signs in: "password", "access" (Cloudflare Access) or "dev" (localhost only). */
   ADMIN_AUTH?: string;
+  /** Secret. The admin is at /api/<ADMIN_SLUG>/. 16 to 64 lowercase letters, digits and dashes. */
+  ADMIN_SLUG?: string;
+  /** Secrets for "password", all written by scripts/admin-credentials.mjs. */
+  ADMIN_USERNAME?: string;
+  ADMIN_PASSWORD_HASH?: string;
+  ADMIN_PEPPER?: string;
+  /** Signs session cookies. Changing it signs everyone out. */
+  SESSION_SECRET?: string;
+  /** Optional: turns on one-time codes from an authenticator app as a second step. */
+  ADMIN_TOTP_SECRET?: string;
   /** The Zero Trust team's address, e.g. "myteam.cloudflareaccess.com". */
   ACCESS_TEAM_DOMAIN?: string;
   /** The Access application's audience tag. */

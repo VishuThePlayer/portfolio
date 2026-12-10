@@ -12,7 +12,8 @@
     "api": "wrangler dev --port 8795 --infer-origin-from-routes=false",
     "db:migrate": "wrangler d1 migrations apply portfolio --local",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
-    "test": "vitest run"
+    "test": "vitest run",
+    "admin:credentials": "node --no-warnings scripts/admin-credentials.mjs"
   },
   "dependencies": {
     "@shikijs/rehype": "^4.6.1",

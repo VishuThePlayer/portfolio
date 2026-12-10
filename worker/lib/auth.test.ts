@@ -7,7 +7,8 @@ const TEAM = "team.cloudflareaccess.com";
 const AUD = "audience-tag";
 const OWNER = "owner@example.com";
 
-const accessEnv = { ADMIN_AUTH: "access", ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, OWNER_EMAIL: OWNER } as Env;
+const SLUG = "test-slug-0123456789";
+const accessEnv = { ADMIN_SLUG: SLUG, ADMIN_AUTH: "access", ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, OWNER_EMAIL: OWNER } as Env;
 
 let sign: (claims?: Record<string, unknown>, options?: { expiresAt?: number; key?: CryptoKey; alg?: string }) => Promise<string>;
 let getKey: JWTVerifyGetKey;
@@ -35,11 +36,11 @@ const request = (token?: string, url = "https://vishuu.com/api/admin/me") =>
 
 describe("authenticate with Cloudflare Access", () => {
   it("accepts the owner's token", async () => {
-    expect(await authenticate(request(await sign()), accessEnv, getKey)).toEqual({ email: OWNER });
+    expect(await authenticate(request(await sign()), accessEnv, getKey)).toEqual({ name: OWNER });
   });
 
   it("ignores letter case in the email", async () => {
-    expect(await authenticate(request(await sign({ email: "Owner@Example.com" })), accessEnv, getKey)).toEqual({ email: OWNER });
+    expect(await authenticate(request(await sign({ email: "Owner@Example.com" })), accessEnv, getKey)).toEqual({ name: OWNER });
   });
 
   it("refuses a request without a token", async () => {
@@ -88,10 +89,10 @@ describe("authenticate with Cloudflare Access", () => {
 });
 
 describe("dev mode", () => {
-  const devEnv = { ADMIN_AUTH: "dev" } as Env;
+  const devEnv = { ADMIN_SLUG: SLUG, ADMIN_AUTH: "dev" } as Env;
 
   it.each(["http://localhost:8795/api/admin/me", "http://127.0.0.1:8795/api/admin/me"])("lets %s in", async (url) => {
-    expect(await authenticate(request(undefined, url), devEnv)).toEqual({ email: "dev@localhost" });
+    expect(await authenticate(request(undefined, url), devEnv)).toEqual({ name: "dev@localhost" });
   });
 
   it.each([
@@ -111,5 +112,11 @@ describe("no admin configured", () => {
     const env = { ...accessEnv, ADMIN_AUTH: value } as Env;
     expect(adminMode(env, "http://localhost:8795/api/admin/me")).toBeNull();
     expect(await authenticate(request(await sign(), "http://localhost:8795/api/admin/me"), env, getKey)).toBeNull();
+  });
+});
+
+describe("the secret slug", () => {
+  it.each([undefined, "", "admin", "short-slug", "Has-Capitals-0123456789", "has/slash-0123456789", "x".repeat(65)])("ADMIN_SLUG=%s turns the admin off", (slug) => {
+    expect(adminMode({ ADMIN_AUTH: "dev", ADMIN_SLUG: slug } as Env, "http://localhost:8795/")).toBeNull();
   });
 });

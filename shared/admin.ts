@@ -22,7 +22,7 @@ export type DraftSummary = Omit<Draft, "content"> & { content: string | null };
 
 export type DraftInput = Pick<Draft, "path" | "content"> & Partial<Pick<Draft, "encoding" | "deleted" | "baseSha" | "hold">>;
 
-export type MeResponse = { email: string; mode: "access" | "dev" };
+export type MeResponse = { name: string; mode: "password" | "access" | "dev" };
 export type DraftsResponse = { drafts: DraftSummary[] };
 export type DraftResponse = { draft: Draft };
 /** Sent with status 422 when a file can't be saved or published as it is. */

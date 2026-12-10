@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { DraftResponse, DraftsResponse, InvalidResponse } from "../../../shared/admin";
 import type { Env } from "../../env";
 import { createTestDb, readRepoFile } from "../../test/node.mjs";
-import { call, testEnv, writeHeaders } from "../../test/env";
+import { ADMIN, call, testEnv, writeHeaders } from "../../test/env";
 
 const SITE = "content/seed/site.json";
 const siteJson = readRepoFile(SITE);
@@ -14,9 +14,9 @@ beforeEach(() => {
   env = testEnv({ ADMIN_AUTH: "dev", DB: createTestDb() });
 });
 
-const put = (body: unknown) => call(env, "/api/admin/drafts", { method: "PUT", headers: writeHeaders, body: JSON.stringify(body) });
-const list = async () => ((await (await call(env, "/api/admin/drafts")).json()) as DraftsResponse).drafts;
-const pathQuery = (path: string) => `/api/admin/drafts?path=${encodeURIComponent(path)}`;
+const put = (body: unknown) => call(env, `${ADMIN}/drafts`, { method: "PUT", headers: writeHeaders, body: JSON.stringify(body) });
+const list = async () => ((await (await call(env, `${ADMIN}/drafts`)).json()) as DraftsResponse).drafts;
+const pathQuery = (path: string) => `${ADMIN}/drafts?path=${encodeURIComponent(path)}`;
 
 describe("drafts", () => {
   it("starts empty", async () => {
@@ -63,7 +63,7 @@ describe("drafts", () => {
   it("refuses a body of the wrong shape", async () => {
     expect((await put({ path: SITE })).status).toBe(400);
     expect((await put({ path: SITE, content: siteJson, baseSha: "main" })).status).toBe(400);
-    expect((await call(env, "/api/admin/drafts", { method: "PUT", headers: writeHeaders, body: "not json" })).status).toBe(400);
+    expect((await call(env, `${ADMIN}/drafts`, { method: "PUT", headers: writeHeaders, body: "not json" })).status).toBe(400);
   });
 
   it("stores an image as base64 and leaves its bytes out of the list", async () => {

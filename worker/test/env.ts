@@ -12,11 +12,15 @@ export function testEnv(overrides: Partial<Env> = {}): Env {
     ADMIN_LIMIT: unlimited,
     HASH_SECRET: "test",
     ALLOWED_ORIGINS: "http://localhost:3000",
+    ADMIN_SLUG: SLUG,
     ...overrides,
   };
 }
 
 export const LOCAL_API = "http://localhost:8795";
+/** Where the tests' admin lives: /api/<SLUG>/. */
+export const SLUG = "test-slug-0123456789";
+export const ADMIN = `/api/${SLUG}`;
 
 /** Sends a request through the whole Worker, middleware included. */
 export function call(env: Env, path: string, init?: RequestInit, base = LOCAL_API): Promise<Response> {
@@ -24,4 +28,4 @@ export function call(env: Env, path: string, init?: RequestInit, base = LOCAL_AP
 }
 
 /** The headers the admin page sends with every change. */
-export const writeHeaders = { Origin: "http://localhost:3000", "Content-Type": "application/json", "X-Admin": "1" };
+export const writeHeaders = { Origin: LOCAL_API, "Content-Type": "application/json", "X-Admin": "1" };
