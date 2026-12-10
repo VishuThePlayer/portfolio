@@ -1,11 +1,16 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { secureHeaders } from "hono/secure-headers";
 import type { Env } from "./env";
+import { pruneVisitorHashes } from "./lib/analytics";
 import { insights } from "./routes/insights";
 import { pulse } from "./routes/pulse";
 
 // The site's backend. Cloudflare serves the static pages itself and sends only /api/* requests here.
 const app = new Hono<{ Bindings: Env }>();
+
+// public/_headers only covers static files. The local dev site reads the API cross-origin, hence the policy.
+app.use("/api/*", secureHeaders({ crossOriginResourcePolicy: "cross-origin" }));
 
 // Browsers on other origins (the local dev site on :3000) need CORS; the production site is same-origin.
 app.use("/api/*", (c, next) => {
@@ -27,4 +32,7 @@ app.onError((error, c) => {
   return c.json({ error: "Something went wrong" }, 500);
 });
 
-export default app;
+export default {
+  fetch: app.fetch,
+  scheduled: (_event, env, ctx) => ctx.waitUntil(pruneVisitorHashes(env.DB)),
+} satisfies ExportedHandler<Env>;

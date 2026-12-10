@@ -1,3 +1,12 @@
+# Security headers for every page. The CSP leaves scripts alone because the static export relies on inline ones.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+
 # Cloudflare response headers for the static site.
 # Share images are written without a file extension (e.g. /opengraph-image), so the host
 # can't guess their type; tell crawlers like X and LinkedIn they're PNGs.
