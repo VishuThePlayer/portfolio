@@ -23,9 +23,7 @@
     {
       "binding": "DB",
       "database_name": "portfolio",
-      // Placeholder: only used by the local simulator. Before deploying, run
-      // `npx wrangler d1 create portfolio` and paste the real id here.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "01f00282-55f5-4380-8418-67d24f525a91",
       "migrations_dir": "worker/migrations"
     }
   ]
