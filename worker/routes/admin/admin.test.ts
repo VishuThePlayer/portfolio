@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Env } from "../../env";
 import { ADMIN, call, SLUG, testEnv, writeHeaders } from "../../test/env";
 
-const routes = ["", "/", "/me", "/drafts", "/media", "/publish", "/login", "/logout", "/assets/app.js", "/anything/else"];
+const routes = ["", "/", "/me", "/drafts", "/insights", "/media", "/publish", "/login", "/logout", "/assets/app.js", "/anything/else"];
 const methods = ["GET", "POST", "PUT", "DELETE", "OPTIONS"];
 const everyRequest = routes.flatMap((route) => methods.map((method) => [method, route] as const));
 
