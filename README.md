@@ -33,6 +33,9 @@ curl -X POST http://localhost:8795/api/pulse -H 'content-type: application/json'
 curl 'http://localhost:8795/api/insights?days=30'     # 7, 30 or 90
 ```
 
+Add `"referrer":"github.com"` to the pulse body to see a source counted. Locally the country is whatever the
+simulator reports for your own connection.
+
 With `npm run dev` and `npm run api` both running, the home page's Insights section and `/insights` show
 the numbers. Without the API they say the live numbers are unavailable.
 
@@ -52,6 +55,33 @@ No cookies, and no IP address is stored. A visitor is a keyed hash of their IP a
 the day, so the same person looks different tomorrow and can't be followed. Hashes are deleted after two
 days; only daily totals stay. Crawlers are ignored, and so are visitors who send Do Not Track or Global
 Privacy Control. See `worker/lib/visitor.ts` and `worker/lib/analytics.ts`.
+
+### What is stored
+Daily totals, and nothing else that outlives two days. There is no row per visitor or per visit, so no
+single visit can be looked up.
+
+- Views and visitors per day, and views per page per day.
+- Visitors per day by **country**, **device** (desktop, phone or tablet), **browser**, **operating system**
+  and **source** (Direct, Google, GitHub, ... or "Other sites"). A visitor adds to these once a day, on their
+  first page. These are public on `/insights`.
+- For the owner only, in the admin: visitors per day by the **host name of the linking site** (never the full
+  address) and by **city**. A city is shown only once `MIN_CITY_VISITORS` (3) visitors in the chosen range
+  share it. Each day keeps at most 100 different host names and 300 cities and counts the rest as "(others)".
+
+Where each comes from: country and city are Cloudflare's own lookup of the connection (`request.cf`); the
+IP address is used only inside the two-day hash above. Device, browser and operating system are read from the
+`User-Agent` header and reduced to one word each; the header is not kept. The linking site is the host name
+of `document.referrer`, which the page sends with a visitor's first view. See `worker/lib/client.ts` and
+`worker/migrations/0006_visit_breakdowns.sql`.
+
+### The globe on `/insights`
+The countries are drawn as a globe of dots with WebGL, with no 3D library (`src/lib/globe/`). It and its map
+data are a separate download that only `/insights` fetches, when the section scrolls near. Visitors who ask
+for reduced motion, and browsers without WebGL, get the ranked list on its own; the list is always there and is
+what screen readers read. The globe stops drawing while it is off screen or the tab is hidden.
+
+The map data (`src/lib/globe/land-dots.json`) is made from Natural Earth by `scripts/build-globe-data.mjs`;
+the comment at the top of that script says how to regenerate it.
 
 ## GitHub and coding stats
 The "On GitHub" section draws the contribution calendar. Out of the box the browser reads it from a public
@@ -199,4 +229,6 @@ migrations and the deploy. Pull requests run the checks only.
    `CLOUDFLARE_ACCOUNT_ID`, and the variable `DEPLOY_ENABLED` set to `true`.
 
 ## Credits
+The globe's map data is derived from [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+
 The cursor-chasing cat is [oneko.js](https://github.com/adryd325/oneko.js) by adryd (MIT, see `public/oneko/LICENSE`).
