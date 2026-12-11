@@ -4,12 +4,17 @@ import { z } from "zod";
 import type { PulseResponse } from "../../shared/pulse";
 import type { Env } from "../env";
 import { readInsights, recordVisit } from "../lib/analytics";
+import { describePlace, geoOf, referrerHost } from "../lib/client";
 import { readCodingStats } from "../lib/github-stats";
 import { isPage } from "../lib/pages";
 import { isBot } from "../lib/visitor";
 
 // Letters, digits, dashes, underscores and slashes only; no files, query strings or odd characters.
-const BodySchema = z.object({ path: z.string().max(100).regex(/^\/(?:[a-zA-Z0-9\-_]+(?:\/[a-zA-Z0-9\-_]+)*\/?)?$/) });
+// `referrer` is the host name of the site the visitor arrived from, sent with the first view only.
+const BodySchema = z.object({
+  path: z.string().max(100).regex(/^\/(?:[a-zA-Z0-9\-_]+(?:\/[a-zA-Z0-9\-_]+)*\/?)?$/),
+  referrer: z.string().max(100).optional(),
+});
 
 export const pulse = new Hono<{ Bindings: Env }>();
 
@@ -35,7 +40,11 @@ pulse.post("/", bodyLimit({ maxSize: 1024 }), async (c) => {
   if (!optedOut && !isBot(userAgent) && (await isPage(c.env.ASSETS, c.req.url, body.data.path))) {
     // "/uses/" and "/uses" are one page.
     const path = body.data.path.replace(/(?<=.)\/$/, "");
-    await recordVisit(c.env.DB, c.env.HASH_SECRET, { path, ip, userAgent });
+    // Cloudflare's own lookup of the connection; the address it came from is not stored.
+    const place = describePlace(geoOf(c.req.raw), c.req.header("CF-IPCountry"));
+    const ownHosts = [new URL(c.req.url).host, ...allowed.map((item) => new URL(item).host)].map((host) => host.replace(/^www\./, ""));
+    const referrer = referrerHost(body.data.referrer, ownHosts);
+    await recordVisit(c.env.DB, c.env.HASH_SECRET, { path, ip, userAgent, ...place, referrer });
   }
 
   const [insights, codingStats] = await Promise.all([readInsights(c.env.DB), readCodingStats(c.env)]);

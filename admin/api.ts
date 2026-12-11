@@ -1,4 +1,5 @@
 import type {
+  AdminInsightsResponse,
   Baseline,
   Draft,
   DraftInput,
@@ -60,5 +61,6 @@ export const api = {
   publishPlan: () => request<PublishPlan>("publish?dryRun=1", write("POST")),
   publish: () => request<PublishResponse>("publish", write("POST")),
   publishHistory: () => request<PublishHistoryResponse>("publish"),
+  insights: (days: number) => request<AdminInsightsResponse>(`insights?days=${days}`),
   signOut: () => request<{ ok: true }>("logout", write("POST")),
 };

@@ -11,6 +11,7 @@ export function createTestDb() {
   }
 
   const statement = (sql, values = []) => ({
+    reads: /^\s*SELECT/i.test(sql),
     bind: (...bound) => statement(sql, bound),
     first: async () => db.prepare(sql).get(...values) ?? null,
     all: async () => ({ success: true, results: db.prepare(sql).all(...values), meta: {} }),
@@ -21,7 +22,8 @@ export function createTestDb() {
     prepare: (sql) => statement(sql),
     batch: async (statements) => {
       const results = [];
-      for (const each of statements) results.push(await each.run());
+      // As D1 does, a batch answers each query with its rows and each write with its change count.
+      for (const each of statements) results.push(await (each.reads ? each.all() : each.run()));
       return results;
     },
   };

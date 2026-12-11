@@ -1,6 +1,7 @@
 // What the admin API sends and accepts. Imported by both the Worker and the admin page.
 
 import type { Encoding } from "./content/validate";
+import type { Count, InsightsResponse } from "./pulse";
 
 export type Draft = {
   /** The file's path in the repository, e.g. "content/seed/site.json". */
@@ -21,6 +22,12 @@ export type Draft = {
 export type DraftSummary = Omit<Draft, "content"> & { content: string | null };
 
 export type DraftInput = Pick<Draft, "path" | "content"> & Partial<Pick<Draft, "encoding" | "deleted" | "baseSha" | "hold">>;
+
+/**
+ * The Insights numbers with the two lists only the owner sees: the sites that linked here by host
+ * name, and cities, written "IN|Maharashtra|Pune", with at least `minCityVisitors` visitors in the range.
+ */
+export type AdminInsightsResponse = InsightsResponse & { referrers: Count[]; cities: Count[]; minCityVisitors: number };
 
 export type MeResponse = { name: string; mode: "password" | "access" | "dev" };
 export type DraftsResponse = { drafts: DraftSummary[] };

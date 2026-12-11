@@ -32,4 +32,16 @@ export type PulseResponse = { insights: Insights } & CodingStats;
 /** A page and how many times it was viewed in the chosen range. */
 export type TopPage = { path: string; views: number };
 
-export type InsightsResponse = { insights: Insights; topPages: TopPage[] };
+/** One answer in a breakdown ("IN", "Firefox", "Google") and how many visitors gave it in the chosen range. */
+export type Count = { name: string; visitors: number };
+
+/**
+ * Who visited, counted once per visitor per day, most first. `countries` are two-letter codes
+ * (UNKNOWN_COUNTRY when the country couldn't be told); the rest are short names made by the Worker.
+ */
+export type Breakdowns = { countries: Count[]; sources: Count[]; devices: Count[]; browsers: Count[]; systems: Count[] };
+
+/** Stands in for a country that couldn't be told. */
+export const UNKNOWN_COUNTRY = "ZZ";
+
+export type InsightsResponse = { insights: Insights; topPages: TopPage[]; breakdowns: Breakdowns };

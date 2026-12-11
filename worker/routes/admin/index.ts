@@ -6,6 +6,7 @@ import { adminMode, authenticate, type Owner } from "../../lib/auth";
 import { checkCredentials, clientKey, forgetAttempts, reserveAttempt } from "../../lib/login";
 import { clearSessionCookie, createSession, endAllSessions, endSession } from "../../lib/session";
 import { drafts } from "./drafts";
+import { insights } from "./insights";
 import { media } from "./media";
 import { appPage, loginPage } from "./pages";
 import { publish } from "./publish";
@@ -129,6 +130,7 @@ admin.get("/assets/:file", async (c) => {
 });
 
 admin.route("/drafts", drafts);
+admin.route("/insights", insights);
 admin.route("/media", media);
 admin.route("/publish", publish);
 
