@@ -5,6 +5,7 @@ import { MediaEditor } from "./editors/media";
 import { SponsorsEditor, TestimonialsEditor } from "./editors/people";
 import { ProfileEditor, SectionsEditor, SocialsEditor, StackEditor } from "./editors/site";
 import { EducationEditor, ExperienceEditor, UsesEditor } from "./editors/work";
+import { InsightsScreen } from "./insights";
 import { HomePreview } from "./preview/home";
 import { PublishScreen } from "./publish";
 import { ContentProvider, useContent } from "./store";
@@ -42,6 +43,7 @@ const screens: Screen[] = [
   { id: "posts", title: "Posts", intro: "Blog posts. A post is live once it is published and not held back.", render: () => <PostsEditor />, wide: true },
   { id: "media", title: "Media", intro: "Images for posts and projects.", render: () => <MediaEditor /> },
   { id: "preview", title: "Preview", intro: "The home page with your changes.", render: () => <HomePreview />, wide: true },
+  { id: "insights", title: "Insights", intro: "Who visited: where from, how they arrived and what they used. Daily totals only.", render: () => <InsightsScreen /> },
   { id: "publish", title: "Publish", intro: "Send your drafts to the live site as one commit.", render: () => <PublishScreen /> },
 ];
 
