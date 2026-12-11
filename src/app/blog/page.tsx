@@ -31,7 +31,7 @@ export default function BlogPage() {
         <PostList posts={posts} />
       ) : (
         <p className="rounded-2xl border border-dashed border-border p-8 text-center text-muted">
-          Nothing published yet. The first post is on its way.
+          Nothing published yet.
         </p>
       )}
     </Page>

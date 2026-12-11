@@ -10,8 +10,8 @@ const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 const SIZE: Record<CursorKind, number> = { dot: 10, ring: 36, external: 40, label: 76, hidden: 0 };
 const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
-// The cursor's look, apart from where it is. Also used by the design preview.
-export function CursorShape({ cursor, pressed = false }: { cursor: Cursor; pressed?: boolean }) {
+// The cursor's look, apart from where it is.
+function CursorShape({ cursor, pressed = false }: { cursor: Cursor; pressed?: boolean }) {
   const size = SIZE[cursor.kind];
   // The dot and ring are white and use mix-blend-difference, so they turn dark over light areas and
   // work on both themes. The label disc uses the theme's own colours instead.
