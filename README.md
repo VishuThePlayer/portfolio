@@ -84,19 +84,30 @@ The map data (`src/lib/globe/land-dots.json`) is made from Natural Earth by `scr
 the comment at the top of that script says how to regenerate it.
 
 ## GitHub and coding stats
-The "On GitHub" section draws the contribution calendar. Out of the box the browser reads it from a public
-proxy (`github-contributions-api.jogruber.de`). Two optional settings make the site's own API fetch the
-numbers instead, every six hours, into the `cache` table; they then arrive with the page's other live numbers.
+The "On GitHub" section draws the contribution calendar. The numbers are read from GitHub while the site
+is being built and are part of the page, so a visitor's browser asks nobody for them. The deploy workflow
+reads them with the token GitHub gives every workflow run (nothing to set up), and runs once a day as well
+as on every push, so the calendar is at most a day old. If GitHub doesn't answer, the build goes on without
+the calendar and the run shows a warning.
+
+To see the calendar locally, put any GitHub token in the environment before `npm run dev` or
+`npm run build`, for example `GITHUB_CALENDAR_TOKEN=$(gh auth token)`. Without one the section shows only
+the link to the profile.
+
+Two optional settings make the site's own API fetch numbers too, every six hours, into the `cache` table;
+they arrive with the page's other live numbers.
 
 - **GitHub**: create a token with no scopes or permissions at all (it only reads your own public
-  contribution calendar) and store it with `npx wrangler secret put GITHUB_STATS_TOKEN`. The calendar is
-  used when the token's account is the `handle` in `content/seed/site.json`.
+  contribution calendar) and store it with `npx wrangler secret put GITHUB_STATS_TOKEN`. Its copy is newer
+  than the built one, and replaces it on the page when the token's account is the `handle` in
+  `content/seed/site.json`.
 - **Codeforces**: add `"CODEFORCES_HANDLE": "<your handle>"` to `vars` in `wrangler.jsonc`. Rating tiles
   appear under the calendar once the account has a rating.
 
-If a refresh fails, the last copy is served for up to two days; after that the site goes back to the proxy
-(and hides the Codeforces tiles). See `worker/lib/github-stats.ts`. To fetch locally, put the settings in
-`.dev.vars` and run `curl http://localhost:8795/cdn-cgi/handler/scheduled`.
+If a refresh fails, the last copy is served for up to two days; after that the page shows the calendar it
+was built with (and hides the Codeforces tiles). See `shared/github-calendar.ts`, `src/lib/contributions.ts`
+and `worker/lib/github-stats.ts`. To fetch locally, put the settings in `.dev.vars` and run
+`curl http://localhost:8795/cdn-cgi/handler/scheduled`.
 
 ## The opening intro
 The home page opens with a short sequence: one very large hello after another, in nine languages and seven
@@ -223,7 +234,8 @@ the site, so that no public file contains or links to it.
 `npm run build` writes the static site to `out/`.
 
 Pushing to `main` runs `.github/workflows/deploy.yml`: lint, build, typecheck and tests, then the database
-migrations and the deploy. Pull requests run the checks only.
+migrations and the deploy. The same run happens once a day by itself, to refresh the GitHub calendar.
+Pull requests run the checks only.
 
 ### Database migrations
 The deploy applies new files in `worker/migrations/` first and replaces the Worker second. A migration
