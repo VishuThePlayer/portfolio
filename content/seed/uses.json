@@ -1,9 +1,10 @@
 {
-  "toolbox": ["Cursor", "Git", "GitHub", "Docker", "Postman", "Grafana"],
+  "toolbox": ["Claude", "Cursor", "Git", "GitHub", "Docker", "Postman", "Grafana"],
   "groups": [
     {
       "title": "Editor and tools",
       "items": [
+        { "name": "Claude", "note": "AI assistant and coding agent", "href": "https://claude.com/product/claude-code" },
         { "name": "Cursor", "note": "Editor", "href": "https://cursor.com" },
         { "name": "Git and GitHub", "note": "Version control, pull requests and CI with GitHub Actions", "href": "https://github.com" },
         { "name": "Docker", "note": "Local services and production deploys", "href": "https://www.docker.com" },

@@ -1,21 +1,19 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { api } from "./api";
 import { PostsEditor, ProjectsEditor } from "./editors/markdown";
 import { MediaEditor } from "./editors/media";
 import { SponsorsEditor, TestimonialsEditor } from "./editors/people";
 import { ProfileEditor, SectionsEditor, SocialsEditor, StackEditor } from "./editors/site";
 import { EducationEditor, ExperienceEditor, UsesEditor } from "./editors/work";
-import { countUnread, Inbox } from "./inbox";
 import { HomePreview } from "./preview/home";
 import { PublishScreen } from "./publish";
 import { ContentProvider, useContent } from "./store";
 
-type ScreenTools = { setUnread: (unread: number) => void };
 type Screen = {
   id: string;
   title: string;
   intro: string;
-  render: (tools: ScreenTools) => ReactNode;
+  render: () => ReactNode;
   /** Uses the full width, for screens with a preview. */
   wide?: boolean;
 };
@@ -45,12 +43,6 @@ const screens: Screen[] = [
   { id: "media", title: "Media", intro: "Images for posts and projects.", render: () => <MediaEditor /> },
   { id: "preview", title: "Preview", intro: "The home page with your changes.", render: () => <HomePreview />, wide: true },
   { id: "publish", title: "Publish", intro: "Send your drafts to the live site as one commit.", render: () => <PublishScreen /> },
-  {
-    id: "inbox",
-    title: "Inbox",
-    intro: "Messages from the contact form. They are deleted after 180 days.",
-    render: ({ setUnread }) => <Inbox onUnreadChange={setUnread} />,
-  },
 ];
 
 export function App() {
@@ -66,15 +58,6 @@ function Shell() {
   const [screenId, setScreenId] = useState(screens[0].id);
   const screen = screens.find((item) => item.id === screenId) ?? screens[0];
   const draftCount = Object.keys(drafts).length;
-  const [unread, setUnread] = useState(0);
-
-  // Asked once, so the menu can say there is mail without the inbox being opened.
-  useEffect(() => {
-    api
-      .messages()
-      .then((messages) => setUnread(countUnread(messages)))
-      .catch(() => undefined);
-  }, []);
 
   const signOut = async () => {
     await api.signOut();
@@ -90,7 +73,6 @@ function Shell() {
             <li key={item.id}>
               <button type="button" className={item.id === screen.id ? "current" : undefined} onClick={() => setScreenId(item.id)}>
                 {item.title}
-                {item.id === "inbox" && unread > 0 && ` (${unread})`}
               </button>
             </li>
           ))}
@@ -120,7 +102,7 @@ function Shell() {
           <p>{screen.intro}</p>
         </header>
         {/* Keyed, so switching between two screens of the same kind starts each one fresh. */}
-        <div key={screen.id}>{screen.render({ setUnread })}</div>
+        <div key={screen.id}>{screen.render()}</div>
       </main>
     </div>
   );

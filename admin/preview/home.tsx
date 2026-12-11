@@ -13,7 +13,6 @@ import {
   type Testimonial,
   type Uses,
 } from "../../shared/content/schema";
-import { ContactForm } from "@/components/contact-form";
 import { Education } from "@/components/education";
 import { Experience } from "@/components/experience";
 import { Footer } from "@/components/footer";
@@ -144,7 +143,6 @@ function Home() {
         </>
       ) : null,
     sponsors: () => (hasSponsorContent(sponsors) ? <SponsorSummary sponsors={sponsors} /> : null),
-    contact: () => <ContactForm email={site.profile.email} disabled />,
   };
 
   const visible = site.sections

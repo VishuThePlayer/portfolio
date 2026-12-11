@@ -116,7 +116,7 @@ function TerminalArt() {
   );
 }
 
-// Applyer: job rows with fit-score bars, the best match ticked.
+// Asterick: job rows with fit-score bars, the best match ticked.
 function JobsArt() {
   const rows = [
     { score: 91, best: true },

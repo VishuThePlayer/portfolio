@@ -11,14 +11,14 @@
     "roles": [
       "backends that stay up",
       "Kafka event pipelines",
-      "an AI API gateway",
+      "local AI agents",
       "deploys you can repeat"
     ],
     "avatarUrl": "",
     "bannerSrc": "https://media1.giphy.com/media/8VI2Lx9a1fSv095xFu/giphy.mp4",
     "about": [
-      "Software engineer working mostly in [[Node.js]] and [[TypeScript]]. I've built healthcare and insurance platforms, deployment pipelines and monitoring, and shipped an [[AI API gateway]] that has [[paying customers]].",
-      "Right now I'm at [[Zmed Healthcare]], working on [[real-time messaging]] and the operations tooling behind it. Outside work I build AI tools and grind DSA problems."
+      "Software engineer working mostly in [[Node.js]] and [[TypeScript]]. I've built healthcare and insurance platforms, deployment pipelines and monitoring, and built an [[AI API gateway]] that served [[paying customers]].",
+      "Right now I'm at [[Zmed Healthcare]], working on [[real-time messaging]] and the operations tooling behind it. Outside work I'm building [[Asterick]], a local AI workbench, and grinding DSA problems."
     ],
     "resumeUrl": ""
   },
@@ -123,11 +123,6 @@
     {
       "id": "sponsors",
       "title": "Sponsors",
-      "enabled": true
-    },
-    {
-      "id": "contact",
-      "title": "Say hello",
       "enabled": true
     }
   ],

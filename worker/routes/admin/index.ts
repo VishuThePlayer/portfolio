@@ -7,7 +7,6 @@ import { checkCredentials, clientKey, forgetAttempts, reserveAttempt } from "../
 import { clearSessionCookie, createSession, endAllSessions, endSession } from "../../lib/session";
 import { drafts } from "./drafts";
 import { media } from "./media";
-import { messages } from "./messages";
 import { appPage, loginPage } from "./pages";
 import { publish } from "./publish";
 
@@ -131,7 +130,6 @@ admin.get("/assets/:file", async (c) => {
 
 admin.route("/drafts", drafts);
 admin.route("/media", media);
-admin.route("/messages", messages);
 admin.route("/publish", publish);
 
 admin.notFound((c) => c.json({ error: "Not found" }, 404));

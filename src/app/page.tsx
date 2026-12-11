@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { CodeforcesStats } from "@/components/codeforces-stats";
-import { ContactForm } from "@/components/contact-form";
 import { Education } from "@/components/education";
 import { Experience } from "@/components/experience";
 import { GithubActivity } from "@/components/github-activity";
@@ -78,7 +77,6 @@ const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
     const sponsors = getSponsors();
     return hasSponsorContent(sponsors) ? <SponsorSummary sponsors={sponsors} /> : null;
   },
-  contact: () => <ContactForm email={getSite().profile.email} />,
 };
 
 export default function Home() {
