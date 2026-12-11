@@ -19,7 +19,7 @@ const TYPING_PAUSE_MS = 300;
 
 /** The Markdown as the site will show it, re-rendered shortly after the typing stops. */
 export function MarkdownPreview({ title, summary, body }: { title: string; summary: string; body: string }) {
-  const { drafts } = useContent();
+  const { drafts, baseline } = useContent();
   const [html, setHtml] = useState("");
 
   useEffect(() => {
@@ -36,10 +36,11 @@ export function MarkdownPreview({ title, summary, body }: { title: string; summa
     };
   }, [body]);
 
-  // An uploaded image isn't on the site until it is published, so the preview loads it from the drafts.
-  const withDraftImages = html.replace(/src="\/media\/([^"]+)"/g, (whole, name: string) => {
+  // An uploaded image isn't on the site until its publish has deployed, so until then the preview loads it from the admin.
+  const withUnpublishedImages = html.replace(/src="\/media\/([^"]+)"/g, (whole, name: string) => {
     const path = `public/media/${name}`;
-    return drafts[path] && !drafts[path].deleted ? `src="${api.draftImageUrl(path)}"` : whole;
+    const notOnSite = drafts[path] ? !drafts[path].deleted : baseline.pending.includes(path);
+    return notOnSite ? `src="${api.unpublishedImageUrl(path)}"` : whole;
   });
 
   return (
@@ -47,7 +48,7 @@ export function MarkdownPreview({ title, summary, body }: { title: string; summa
       <Page>
         <PageHeader title={title || "Untitled"} intro={summary} />
         {/* The renderer drops raw HTML and unsafe links, as it does for the site. */}
-        <article className="prose mt-10 pb-24" dangerouslySetInnerHTML={{ __html: withDraftImages }} />
+        <article className="prose mt-10 pb-24" dangerouslySetInnerHTML={{ __html: withUnpublishedImages }} />
       </Page>
     </SiteFrame>
   );

@@ -62,13 +62,14 @@ export function MediaEditor() {
         {files.map((file) => {
           const url = `/${file.path.slice("public/".length)}`;
           const isDraft = file.state === "draft";
+          const notOnSite = isDraft || content.baseline.pending.includes(file.path);
           return (
             <li key={file.path}>
               {file.state === "deleted" ? (
                 <div className="thumb" />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element -- the admin is not a Next page
-                <img className="thumb" src={isDraft ? api.draftImageUrl(file.path) : url} alt="" />
+                <img className="thumb" src={notOnSite ? api.unpublishedImageUrl(file.path) : url} alt="" />
               )}
               <code>{url}</code>
               {isDraft && <span className="badge">not published yet</span>}

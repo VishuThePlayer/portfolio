@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { DraftResponse, InvalidResponse } from "../../../shared/admin";
 import { contentKind } from "../../../shared/content/parse";
 import { validateFile } from "../../../shared/content/validate";
+import { pendingImage } from "../../lib/baseline";
 import { getDraft, recordAudit, saveDraft } from "../../lib/drafts";
 import type { AdminApp } from "./index";
 
@@ -45,13 +46,16 @@ media.post("/", async (c) => {
   return c.json<DraftResponse>({ draft });
 });
 
-// The bytes of an uploaded image that isn't published yet, so the admin can show it.
+// The bytes of an uploaded image that isn't on the site yet, so the admin can show it: a draft, or
+// one that was published and is still deploying.
 media.get("/", async (c) => {
   const path = c.req.query("path") ?? "";
-  const draft = contentKind(path) === "media" ? await getDraft(c.env.DB, path) : null;
-  if (!draft || draft.deleted || draft.encoding !== "base64") return c.json({ error: "No such image" }, 404);
+  if (contentKind(path) !== "media") return c.json({ error: "No such image" }, 404);
+  const draft = await getDraft(c.env.DB, path);
+  const base64 = draft ? (draft.deleted || draft.encoding !== "base64" ? null : draft.content) : await pendingImage(c.env.DB, path);
+  if (base64 === null) return c.json({ error: "No such image" }, 404);
 
-  const bytes = Uint8Array.from(atob(draft.content), (character) => character.charCodeAt(0));
+  const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
   const extension = path.slice(path.lastIndexOf(".") + 1);
   return new Response(bytes, { headers: { "Content-Type": contentTypes[extension], "X-Content-Type-Options": "nosniff" } });
 });

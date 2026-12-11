@@ -36,14 +36,19 @@ export type DraftResponse = { draft: Draft };
 export type InvalidResponse = { error: string; issues: string[] };
 
 /**
- * The published content, written at build time to the admin's private files: every file in
- * content/seed with its text and git blob id, and the names of the images in public/media.
+ * The published content: every file in content/seed with its text and git blob id, and the names
+ * of the images in public/media. Written at build time to the admin's private files; the Worker
+ * lays anything published since then over it before the admin reads it.
  */
 export type Baseline = {
   /** The commit the site was built from, when known. */
   commit: string | null;
+  /** When the site was built, ISO 8601. */
+  builtAt: string;
   files: Record<string, { text: string; sha: string }>;
   media: Record<string, { sha: string }>;
+  /** Files that were published but are not in the build yet: the live site still shows their old version. */
+  pending: string[];
 };
 
 export type PublishFile = { path: string; action: "add" | "update" | "delete" };

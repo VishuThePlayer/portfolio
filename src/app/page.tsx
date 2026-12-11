@@ -15,6 +15,7 @@ import { TestimonialList } from "@/components/testimonials";
 import { Toolbox } from "@/components/toolbox";
 import { getEducation, getExperience, getPosts, getProjects, getSite, getSponsors, getTestimonials, getUses } from "@/lib/content";
 import type { SectionId } from "@/lib/content/schema";
+import { getContributions } from "@/lib/contributions";
 import { Page } from "@/components/page";
 
 const HOME_TESTIMONIALS = 2;
@@ -35,12 +36,7 @@ const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
       <SeeAll href="/projects" label="All projects" />
     </>
   ),
-  activity: () => (
-    <>
-      <GithubActivity username={getSite().profile.handle} />
-      <CodeforcesStats />
-    </>
-  ),
+  activity: () => <Activity username={getSite().profile.handle} />,
   insights: () => <InsightsSummary minVisitors={getSite().insights.minVisitors} />,
   writing: () => {
     const posts = getPosts();
@@ -78,6 +74,15 @@ const sectionContent: Partial<Record<SectionId, () => ReactNode>> = {
     return hasSponsorContent(sponsors) ? <SponsorSummary sponsors={sponsors} /> : null;
   },
 };
+
+async function Activity({ username }: { username: string }) {
+  return (
+    <>
+      <GithubActivity username={username} builtWith={await getContributions(username)} />
+      <CodeforcesStats />
+    </>
+  );
+}
 
 export default function Home() {
   const site = getSite();

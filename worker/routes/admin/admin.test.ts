@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Env } from "../../env";
 import { ADMIN, call, SLUG, testEnv, writeHeaders } from "../../test/env";
 
-const routes = ["", "/", "/me", "/drafts", "/insights", "/media", "/publish", "/login", "/logout", "/assets/app.js", "/anything/else"];
+const routes = ["", "/", "/me", "/baseline", "/drafts", "/insights", "/media", "/publish", "/login", "/logout", "/assets/app.js", "/anything/else"];
 const methods = ["GET", "POST", "PUT", "DELETE", "OPTIONS"];
 const everyRequest = routes.flatMap((route) => methods.map((method) => [method, route] as const));
 
@@ -63,6 +63,8 @@ describe("the admin's address", () => {
     expect(await viaAdmin.text()).toBe("secret");
     expect((await call(withAssets, `${ADMIN}/assets/..%2Fapp.js`)).status).toBe(404);
     expect((await call(withAssets, `${ADMIN}/assets/index.html`)).status).toBe(404);
+    // The content snapshot is read through /baseline, never as a file.
+    expect((await call(withAssets, `${ADMIN}/assets/content.json`)).status).toBe(404);
   });
 });
 

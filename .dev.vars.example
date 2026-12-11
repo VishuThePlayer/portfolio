@@ -4,7 +4,8 @@ HASH_SECRET=change-me
 # Lets the site on localhost:3000 call the local API.
 ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8795
 
-# Coding stats are off locally unless these are set; the site then reads GitHub through a public proxy.
+# Coding stats are off locally unless these are set. Without the token the site shows the GitHub
+# calendar it was built with; see "GitHub and coding stats" in the README for seeing one locally.
 # After setting them, fetch once with: curl http://localhost:8795/cdn-cgi/handler/scheduled
 # GITHUB_STATS_TOKEN=
 # CODEFORCES_HANDLE=

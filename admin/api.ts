@@ -49,15 +49,15 @@ const draftUrl = (path: string) => `drafts?path=${encodeURIComponent(path)}`;
 
 export const api = {
   me: () => request<MeResponse>("me"),
-  baseline: () => request<Baseline>("assets/content.json"),
+  baseline: () => request<Baseline>("baseline"),
   drafts: async () => (await request<DraftsResponse>("drafts")).drafts,
   draft: async (path: string): Promise<Draft> => (await request<DraftResponse>(draftUrl(path))).draft,
   saveDraft: async (draft: DraftInput): Promise<Draft> => (await request<DraftResponse>("drafts", write("PUT", draft))).draft,
   discardDraft: (path: string) => request<{ ok: true }>(draftUrl(path), write("DELETE")),
   uploadImage: async (name: string, content: string, baseSha: string | null): Promise<Draft> =>
     (await request<DraftResponse>("media", write("POST", { name, content, baseSha }))).draft,
-  /** Where the admin can load an uploaded image that isn't published yet. */
-  draftImageUrl: (path: string) => new URL(`media?path=${encodeURIComponent(path)}`, location.href).href,
+  /** Where the admin can load an uploaded image that isn't on the site yet. */
+  unpublishedImageUrl: (path: string) => new URL(`media?path=${encodeURIComponent(path)}`, location.href).href,
   publishPlan: () => request<PublishPlan>("publish?dryRun=1", write("POST")),
   publish: () => request<PublishResponse>("publish", write("POST")),
   publishHistory: () => request<PublishHistoryResponse>("publish"),

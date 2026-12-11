@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Once a day, so the GitHub calendar built into the home page is never more than a day old.
+  schedule:
+    - cron: "40 1 * * *"
   workflow_dispatch:
 
 permissions:
@@ -27,6 +30,9 @@ jobs:
       - run: npm run lint
       # The build comes first because it generates the types that typecheck needs.
       - run: npm run build
+        env:
+          # Reads the public contribution calendar; any token can, and this one needs no setting up.
+          GITHUB_CALENDAR_TOKEN: ${{ github.token }}
       - run: npm run typecheck
       - run: npm test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -55,6 +61,13 @@ jobs:
         with:
           name: site
           path: out
+      # Migrations go first, so they run while the previous Worker is still live and stay applied if
+      # the deploy below fails. They may therefore only add things: see "Database migrations" in the
+      # README, and worker/migrations.test.ts, which checks it. This line is the way back if one goes wrong.
+      - name: Note how to restore the database
+        run: |
+          echo "To put the database back as it was before this deploy, losing what was written since:" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`npx wrangler d1 time-travel restore portfolio --timestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)\`" >> "$GITHUB_STEP_SUMMARY"
       - run: npx wrangler d1 migrations apply portfolio --remote
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

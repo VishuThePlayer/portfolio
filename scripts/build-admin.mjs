@@ -29,8 +29,7 @@ await build({
   sourcemap: false,
   legalComments: "none",
   jsx: "automatic",
-  // The second one is read by src/lib/api.ts, which the preview's contact form pulls in.
-  define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_API_URL": "undefined" },
+  define: { "process.env.NODE_ENV": '"production"' },
   // The preview draws the site's own components, which expect Next's link; here a plain <a> will do.
   alias: { "next/link": "./admin/shims/link.tsx" },
   logLevel: "warning",
@@ -47,7 +46,7 @@ const filesIn = (folder) =>
         .sort()
     : [];
 
-const baseline = { commit: process.env.GITHUB_SHA ?? null, files: {}, media: {} };
+const baseline = { commit: process.env.GITHUB_SHA ?? null, builtAt: new Date().toISOString(), files: {}, media: {}, pending: [] };
 for (const path of filesIn("content/seed")) {
   // Git stores text with LF line endings (.gitattributes), whatever a Windows checkout has on disk.
   const bytes = Buffer.from(readFileSync(path, "utf8").replaceAll("\r\n", "\n"));

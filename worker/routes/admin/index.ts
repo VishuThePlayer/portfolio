@@ -1,8 +1,10 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import type { MeResponse } from "../../../shared/admin";
+import type { Baseline, MeResponse } from "../../../shared/admin";
 import type { Env } from "../../env";
 import { adminMode, authenticate, type Owner } from "../../lib/auth";
+import { readBaseline } from "../../lib/baseline";
+import { knownDevice, rememberDevice } from "../../lib/device";
 import { checkCredentials, clientKey, forgetAttempts, reserveAttempt } from "../../lib/login";
 import { clearSessionCookie, createSession, endAllSessions, endSession } from "../../lib/session";
 import { drafts } from "./drafts";
@@ -19,7 +21,7 @@ const MAX_LOGIN_BYTES = 4 * 1024;
 const WRONG_LOGIN = "Wrong username or password.";
 const TOO_MANY = "Too many attempts. Try again later.";
 // The admin's built files, in out/_admin. Requests for that folder never reach it (see worker/index.ts).
-const ASSET_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]*\.(js|css|json)$/;
+const ASSET_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]*\.(js|css)$/;
 
 /**
  * Everything the admin has. worker/index.ts hands it a request only when the admin is turned on
@@ -59,8 +61,9 @@ admin.post("/login", bodyLimit({ maxSize: MAX_LOGIN_BYTES }), async (c) => {
   if (!(await c.env.ADMIN_LIMIT.limit({ key: `login:${ip}` })).success) return refuse(TOO_MANY, 429);
 
   const client = await clientKey(c.env.SESSION_SECRET!, ip);
+  const device = await knownDevice(c.req.raw, c.env.DB, c.env.SESSION_SECRET!);
   // While locked out, nothing is checked at all, so not even the right password gets an answer.
-  if (!(await reserveAttempt(c.env.DB, client))) return refuse(TOO_MANY, 429);
+  if (!(await reserveAttempt(c.env.DB, client, device))) return refuse(TOO_MANY, 429);
 
   const form = await c.req.parseBody().catch(() => ({}) as Record<string, unknown>);
   const field = (name: string) => (typeof form[name] === "string" ? form[name] : "");
@@ -77,8 +80,9 @@ admin.post("/login", bodyLimit({ maxSize: MAX_LOGIN_BYTES }), async (c) => {
   );
   if (!signedIn) return refuse(WRONG_LOGIN, 401);
 
-  await forgetAttempts(c.env.DB, client);
+  await forgetAttempts(c.env.DB, client, device);
   c.header("Set-Cookie", await createSession(c.env.DB, c.env.SESSION_SECRET!));
+  if (!device) c.header("Set-Cookie", await rememberDevice(c.env.DB, c.env.SESSION_SECRET!), { append: true });
   // Back to the page, which now shows the admin. Relative, so the address is never written here.
   return c.redirect("./", 303);
 });
@@ -120,7 +124,13 @@ admin.post("/logout", async (c) => {
   return c.json({ ok: true });
 });
 
-// The admin app's script, styles and content snapshot, read from the private folder.
+// The published content: the build's snapshot, brought up to date with anything published since.
+admin.get("/baseline", async (c) => {
+  const baseline = await readBaseline(c.env, c.req.url);
+  return baseline ? c.json<Baseline>(baseline) : c.notFound();
+});
+
+// The admin app's script and styles, read from the private folder.
 admin.get("/assets/:file", async (c) => {
   const file = c.req.param("file");
   if (!ASSET_NAME.test(file)) return c.notFound();

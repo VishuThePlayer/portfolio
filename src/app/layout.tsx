@@ -24,7 +24,8 @@ const fraunces = Fraunces({
   style: ["normal", "italic"],
 });
 
-const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: "600" });
+// Only the hero's handwritten note uses it, on wide screens, so it is fetched when that is drawn and not before.
+const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: "600", preload: false });
 
 const { profile, socials } = getSite();
 

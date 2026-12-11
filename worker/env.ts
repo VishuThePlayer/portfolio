@@ -12,7 +12,7 @@ export type Env = {
   /** Comma-separated sites allowed to call the API, e.g. "https://vishuu.com,https://www.vishuu.com". */
   ALLOWED_ORIGINS: string;
 
-  // Coding stats. Both optional: unset, the site reads the GitHub calendar from a public proxy and shows no Codeforces tiles.
+  // Coding stats. Both optional: unset, the site shows the GitHub calendar it was built with and no Codeforces tiles.
 
   /** Secret. A GitHub token with no scopes or permissions; it only reads its owner's public contribution calendar. */
   GITHUB_STATS_TOKEN?: string;

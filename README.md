@@ -84,19 +84,30 @@ The map data (`src/lib/globe/land-dots.json`) is made from Natural Earth by `scr
 the comment at the top of that script says how to regenerate it.
 
 ## GitHub and coding stats
-The "On GitHub" section draws the contribution calendar. Out of the box the browser reads it from a public
-proxy (`github-contributions-api.jogruber.de`). Two optional settings make the site's own API fetch the
-numbers instead, every six hours, into the `cache` table; they then arrive with the page's other live numbers.
+The "On GitHub" section draws the contribution calendar. The numbers are read from GitHub while the site
+is being built and are part of the page, so a visitor's browser asks nobody for them. The deploy workflow
+reads them with the token GitHub gives every workflow run (nothing to set up), and runs once a day as well
+as on every push, so the calendar is at most a day old. If GitHub doesn't answer, the build goes on without
+the calendar and the run shows a warning.
+
+To see the calendar locally, put any GitHub token in the environment before `npm run dev` or
+`npm run build`, for example `GITHUB_CALENDAR_TOKEN=$(gh auth token)`. Without one the section shows only
+the link to the profile.
+
+Two optional settings make the site's own API fetch numbers too, every six hours, into the `cache` table;
+they arrive with the page's other live numbers.
 
 - **GitHub**: create a token with no scopes or permissions at all (it only reads your own public
-  contribution calendar) and store it with `npx wrangler secret put GITHUB_STATS_TOKEN`. The calendar is
-  used when the token's account is the `handle` in `content/seed/site.json`.
+  contribution calendar) and store it with `npx wrangler secret put GITHUB_STATS_TOKEN`. Its copy is newer
+  than the built one, and replaces it on the page when the token's account is the `handle` in
+  `content/seed/site.json`.
 - **Codeforces**: add `"CODEFORCES_HANDLE": "<your handle>"` to `vars` in `wrangler.jsonc`. Rating tiles
   appear under the calendar once the account has a rating.
 
-If a refresh fails, the last copy is served for up to two days; after that the site goes back to the proxy
-(and hides the Codeforces tiles). See `worker/lib/github-stats.ts`. To fetch locally, put the settings in
-`.dev.vars` and run `curl http://localhost:8795/cdn-cgi/handler/scheduled`.
+If a refresh fails, the last copy is served for up to two days; after that the page shows the calendar it
+was built with (and hides the Codeforces tiles). See `shared/github-calendar.ts`, `src/lib/contributions.ts`
+and `worker/lib/github-stats.ts`. To fetch locally, put the settings in `.dev.vars` and run
+`curl http://localhost:8795/cdn-cgi/handler/scheduled`.
 
 ## The opening intro
 The home page opens with a short sequence: one very large hello after another, in nine languages and seven
@@ -151,12 +162,16 @@ doesn't exist. Nothing on the site links to it or names it.
   anywhere in an hour, or thirty in a day, lock sign-in for everyone until the window passes. While
   locked, nothing is checked, so even the right password is refused. A wrong username and a wrong
   password get the same answer after the same work.
+- **Your own browser.** A browser that has signed in is remembered for 90 days with a second cookie.
+  The cookie lets nobody in. It only means that browser's attempts are counted on their own (five
+  failures in 15 minutes, thirty in a day), so someone failing on purpose can lock out strangers but
+  not you. A browser that has never signed in gets no such cookie and no extra guesses.
 - **One-time codes (optional).** With `ADMIN_TOTP_SECRET` set, signing in also needs the six-digit code
   from an authenticator app, and each code works once.
 - **Changes.** Every change must come from the admin page itself (same `Origin`, JSON, an `X-Admin`
   header) and is rate-limited.
 
-The code is in `worker/lib/auth.ts`, `login.ts` and `session.ts`, and `worker/routes/admin/`.
+The code is in `worker/lib/auth.ts`, `login.ts`, `session.ts` and `device.ts`, and `worker/routes/admin/`.
 
 ### Turning it on (once, by the owner)
 ```bash
@@ -165,13 +180,15 @@ npm run admin:credentials -- --set          # add --totp for one-time codes
 It asks for a username and a password, makes up the address and the other secrets, stores them with
 `wrangler secret put`, and prints your admin address. Without `--set` it only prints the values, for
 you to store yourself. To change the password later: `npm run admin:credentials -- --set --keep-address`
-(this also signs every browser out).
+(this also signs every browser out and forgets the remembered ones).
 
 To turn the admin off again, delete any one of the secrets, e.g. `npx wrangler secret delete ADMIN_AUTH`.
 
-If sign-in is locked and you can't wait, clear the count:
+If sign-in is locked on a browser that isn't remembered (a new one, or after clearing cookies) and you
+can't wait, clear the count:
 `npx wrangler d1 execute portfolio --remote --command "DELETE FROM login_attempts"`.
 To sign every browser out: `... --command "DELETE FROM admin_sessions"`.
+To forget every remembered browser: `... --command "DELETE FROM admin_devices"`.
 
 ### Publishing
 Content stays in git. The admin keeps unpublished edits as drafts in D1, and **Publish** turns every
@@ -184,8 +201,11 @@ Publishing needs one more secret, a fine-grained GitHub token limited to this re
 Publish screen only shows what would be committed. The repository and branch are `GITHUB_REPO` and
 `GITHUB_BRANCH` in `wrangler.jsonc`.
 
-After a publish the admin shows the previous content until the deploy finishes and the page is reloaded,
-because it reads the published content from a snapshot made at build time.
+The site itself changes when the deploy finishes, a few minutes after a publish; the Publish screen
+follows it. The admin doesn't wait: it goes on from what was just published, so you can keep editing
+(and publish again) straight away. It reads the published content from a snapshot made at build time,
+and the Worker keeps the files of a publish in the `published_files` table until a build contains them
+(`worker/lib/baseline.ts`).
 
 `ADMIN_AUTH=access` is an alternative to the password: Cloudflare Access guards `/api/<ADMIN_SLUG>*`
 and the Worker verifies Access's signed token itself. It needs `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and
@@ -213,8 +233,37 @@ the site, so that no public file contains or links to it.
 ## Build and deploy
 `npm run build` writes the static site to `out/`.
 
+### Which scripts may run
+Each built page carries a Content-Security-Policy that lists the hashes of the inline scripts it was built
+with (the theme, the intro, React's page data). A browser runs those and script files from the site itself,
+and refuses anything else, such as a script injected into the page. `scripts/build-csp.mjs` writes the list
+into a `<meta>` tag after `next build`; the other security headers are in `public/_headers`. Hashes of
+inline scripts and scripts from other sites are not added by hand: a new inline script is picked up by the
+next build, and a script from another origin needs that origin added to the policy in the script.
+
+One thing to know: Cloudflare features that add a script to pages on the way out (Rocket Loader, Web
+Analytics' automatic snippet, bot "JavaScript detections") would be refused by this policy. None is on
+today. `npm run dev` has no policy.
+
 Pushing to `main` runs `.github/workflows/deploy.yml`: lint, build, typecheck and tests, then the database
-migrations and the deploy. Pull requests run the checks only.
+migrations and the deploy. The same run happens once a day by itself, to refresh the GitHub calendar.
+Pull requests run the checks only.
+
+### Database migrations
+The deploy applies new files in `worker/migrations/` first and replaces the Worker second. A migration
+therefore runs while the previous Worker is still serving, and it stays applied if the deploy after it
+fails. Nothing rolls it back automatically. Two rules keep that safe:
+
+- **A migration only adds**: new tables, new indexes, new columns that may be empty. The previous Worker
+  never notices those.
+- **Removing takes two deploys.** First ship code that no longer uses the table or column. Then, in a
+  later push, add the migration that drops it, with a line starting `-- Safe to remove:` saying so.
+  `npm test` fails a migration that drops, renames or rewrites without that line.
+
+If a migration does go wrong, D1 can go back in time (7 days on the free plan, 30 on the paid one). Each deploy's summary on
+GitHub prints the command with the time just before it ran:
+`npx wrangler d1 time-travel restore portfolio --timestamp=<time>`. Everything written after that time is
+lost, including visit counts and drafts, so fix forward with a new migration when you can.
 
 ### First-time setup
 1. Add `vishuu.com` to Cloudflare and point the domain's nameservers (at GoDaddy) to the two Cloudflare gives.

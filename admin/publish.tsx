@@ -41,7 +41,7 @@ export function PublishScreen() {
     setBusy(true);
     try {
       setPublished(await api.publish());
-      await content.reloadDrafts();
+      await content.reload();
     } catch (error) {
       setProblems(error instanceof InvalidFileError ? error.issues : [(error as Error).message]);
     } finally {
@@ -144,7 +144,7 @@ const deployText: Record<DeployState, string> = {
   waiting: "Published. Waiting for the build to start…",
   queued: "Published. The build is queued…",
   building: "Published. The site is building…",
-  live: "Live. Reload this page to edit the new version.",
+  live: "Live.",
   failed: "The build failed, so the live site is unchanged. Open the run to see why.",
   unknown: "Published. The build's progress couldn't be read; check GitHub.",
 };
