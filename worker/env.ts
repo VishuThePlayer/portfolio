@@ -7,25 +7,10 @@ export type Env = {
   PULSE_LIMIT: RateLimit;
   /** Caps how often the admin can save or publish. */
   ADMIN_LIMIT: RateLimit;
-  /** Caps how often one address can send a message through the contact form. */
-  CONTACT_LIMIT: RateLimit;
   /** Secret that keys the visitor hash. Set with `wrangler secret put`; locally it lives in .dev.vars. */
   HASH_SECRET: string;
   /** Comma-separated sites allowed to call the API, e.g. "https://vishuu.com,https://www.vishuu.com". */
   ALLOWED_ORIGINS: string;
-
-  // The contact form. All optional: without them messages are stored for the admin's inbox, with no challenge and no email.
-
-  /** Cloudflare Turnstile. The challenge is shown and checked only when both keys are set. */
-  TURNSTILE_SITE_KEY?: string;
-  /** Secret. */
-  TURNSTILE_SECRET_KEY?: string;
-  /** Secret. A Resend API key. Messages are also emailed when this, CONTACT_FROM and CONTACT_TO are all set. */
-  RESEND_API_KEY?: string;
-  /** The sender, on a domain verified with Resend, e.g. "Portfolio <contact@vishuu.com>". */
-  CONTACT_FROM?: string;
-  /** Where messages are emailed to. */
-  CONTACT_TO?: string;
 
   // Coding stats. Both optional: unset, the site reads the GitHub calendar from a public proxy and shows no Codeforces tiles.
 

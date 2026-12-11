@@ -1,11 +1,10 @@
 ---
 name: BoltBayAI
-order: 1
+order: 3
 cover: gateway
-summary: One API for every AI model, with auth, per-customer rate limits in Redis and usage tracking. In production with paying customers.
+summary: One API for every AI model, with auth, per-customer rate limits in Redis and usage tracking. Ran in production with paying customers; currently on hold.
 tags: [TypeScript, Express, PostgreSQL, Redis, Zod]
-live: https://theboltbay.com/
-status: Live
+status: On hold
 ---
 
 ## The problem
@@ -16,7 +15,7 @@ Teams that use several AI models end up juggling a key, an SDK and a billing pag
 
 - One endpoint and one API key for every supported model
 - Authentication, per-customer rate limits and usage tracking built in
-- Running in production for paying customers
+- Ran in production for paying customers; the service is on hold and offline for now
 
 ## How it's built
 
@@ -26,4 +25,4 @@ Rate limits live in Redis: every customer has a daily budget, so one heavy user 
 
 ## Running it
 
-It runs on a VPS. Releases go out through SSH scripts with zero downtime, and Grafana dashboards watch the service.
+It ran on a VPS. Releases went out through SSH scripts with zero downtime, and Grafana dashboards watched the service.

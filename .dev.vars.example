@@ -4,11 +4,6 @@ HASH_SECRET=change-me
 # Lets the site on localhost:3000 call the local API.
 ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8795
 
-# The contact form needs nothing here: messages are stored and shown in the admin's inbox.
-# To try the Turnstile challenge, uncomment Cloudflare's published test keys (they always pass):
-# TURNSTILE_SITE_KEY=1x00000000000000000000AA
-# TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
-
 # Coding stats are off locally unless these are set; the site then reads GitHub through a public proxy.
 # After setting them, fetch once with: curl http://localhost:8795/cdn-cgi/handler/scheduled
 # GITHUB_STATS_TOKEN=

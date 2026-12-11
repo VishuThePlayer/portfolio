@@ -1,6 +1,7 @@
 import { Cloud } from "lucide-react";
 import {
   siApachekafka,
+  siClaude,
   siCplusplus,
   siCursor,
   siDocker,
@@ -42,6 +43,7 @@ const icons: Record<string, SimpleIcon> = {
   Grafana: siGrafana,
   Python: siPython,
   "C++": siCplusplus,
+  Claude: siClaude,
   Cursor: siCursor,
   Git: siGit,
   GitHub: siGithub,

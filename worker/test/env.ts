@@ -10,7 +10,6 @@ export function testEnv(overrides: Partial<Env> = {}): Env {
     ASSETS: undefined as unknown as Fetcher,
     PULSE_LIMIT: unlimited,
     ADMIN_LIMIT: unlimited,
-    CONTACT_LIMIT: unlimited,
     HASH_SECRET: "test",
     ALLOWED_ORIGINS: "http://localhost:3000",
     ADMIN_SLUG: SLUG,

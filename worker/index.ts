@@ -7,11 +7,9 @@ import { pruneVisitorHashes } from "./lib/analytics";
 import { adminMode } from "./lib/auth";
 import { refreshCodingStats } from "./lib/github-stats";
 import { pruneAttempts } from "./lib/login";
-import { pruneMessages } from "./lib/messages";
 import { pruneSessions } from "./lib/session";
 import { secretsMatch } from "../shared/password";
 import { admin } from "./routes/admin";
-import { contact } from "./routes/contact";
 import { insights } from "./routes/insights";
 import { pulse } from "./routes/pulse";
 
@@ -36,7 +34,6 @@ app.use("/api/*", (c, next) => {
 app.get("/api/health", (c) => c.json({ ok: true }));
 app.route("/api/pulse", pulse);
 app.route("/api/insights", insights);
-app.route("/api/contact", contact);
 
 // The admin lives at /api/<ADMIN_SLUG>/, an address only the owner knows. It is under /api/ because
 // those are the requests Cloudflare sends to the Worker. A wrong or missing slug falls through to
@@ -70,6 +67,6 @@ export default {
   fetch: app.fetch,
   scheduled: (_event, env, ctx) =>
     ctx.waitUntil(
-      Promise.all([pruneVisitorHashes(env.DB), pruneSessions(env.DB), pruneAttempts(env.DB), pruneMessages(env.DB), refreshCodingStats(env)]),
+      Promise.all([pruneVisitorHashes(env.DB), pruneSessions(env.DB), pruneAttempts(env.DB), refreshCodingStats(env)]),
     ),
 } satisfies ExportedHandler<Env>;

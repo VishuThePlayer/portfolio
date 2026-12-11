@@ -18,7 +18,6 @@ export const sectionIds = [
   "education",
   "testimonials",
   "sponsors",
-  "contact",
 ] as const;
 export type SectionId = (typeof sectionIds)[number];
 
