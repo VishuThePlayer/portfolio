@@ -6,9 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 /** An in-memory SQLite database with the real migrations applied, behind the part of the D1 interface the Worker uses. */
 export function createTestDb() {
   const db = new DatabaseSync(":memory:");
-  for (const file of readdirSync("worker/migrations").sort()) {
-    db.exec(readFileSync(`worker/migrations/${file}`, "utf8"));
-  }
+  for (const { sql } of readMigrations()) db.exec(sql);
 
   const statement = (sql, values = []) => ({
     reads: /^\s*SELECT/i.test(sql),
@@ -28,6 +26,12 @@ export function createTestDb() {
     },
   };
 }
+
+/** Every migration, in the order it is applied. */
+export const readMigrations = () =>
+  readdirSync("worker/migrations")
+    .sort()
+    .map((name) => ({ name, sql: readFileSync(`worker/migrations/${name}`, "utf8") }));
 
 /** Reads a file from the repository, e.g. a seed file to use as a valid example. */
 export const readRepoFile = (path) => readFileSync(path, "utf8");

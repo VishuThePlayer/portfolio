@@ -225,6 +225,22 @@ the site, so that no public file contains or links to it.
 Pushing to `main` runs `.github/workflows/deploy.yml`: lint, build, typecheck and tests, then the database
 migrations and the deploy. Pull requests run the checks only.
 
+### Database migrations
+The deploy applies new files in `worker/migrations/` first and replaces the Worker second. A migration
+therefore runs while the previous Worker is still serving, and it stays applied if the deploy after it
+fails. Nothing rolls it back automatically. Two rules keep that safe:
+
+- **A migration only adds**: new tables, new indexes, new columns that may be empty. The previous Worker
+  never notices those.
+- **Removing takes two deploys.** First ship code that no longer uses the table or column. Then, in a
+  later push, add the migration that drops it, with a line starting `-- Safe to remove:` saying so.
+  `npm test` fails a migration that drops, renames or rewrites without that line.
+
+If a migration does go wrong, D1 can go back in time (7 days on the free plan, 30 on the paid one). Each deploy's summary on
+GitHub prints the command with the time just before it ran:
+`npx wrangler d1 time-travel restore portfolio --timestamp=<time>`. Everything written after that time is
+lost, including visit counts and drafts, so fix forward with a new migration when you can.
+
 ### First-time setup
 1. Add `vishuu.com` to Cloudflare and point the domain's nameservers (at GoDaddy) to the two Cloudflare gives.
 2. Create the database and put the printed id in `wrangler.jsonc`:
