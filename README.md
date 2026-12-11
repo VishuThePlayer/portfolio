@@ -233,6 +233,18 @@ the site, so that no public file contains or links to it.
 ## Build and deploy
 `npm run build` writes the static site to `out/`.
 
+### Which scripts may run
+Each built page carries a Content-Security-Policy that lists the hashes of the inline scripts it was built
+with (the theme, the intro, React's page data). A browser runs those and script files from the site itself,
+and refuses anything else, such as a script injected into the page. `scripts/build-csp.mjs` writes the list
+into a `<meta>` tag after `next build`; the other security headers are in `public/_headers`. Hashes of
+inline scripts and scripts from other sites are not added by hand: a new inline script is picked up by the
+next build, and a script from another origin needs that origin added to the policy in the script.
+
+One thing to know: Cloudflare features that add a script to pages on the way out (Rocket Loader, Web
+Analytics' automatic snippet, bot "JavaScript detections") would be refused by this policy. None is on
+today. `npm run dev` has no policy.
+
 Pushing to `main` runs `.github/workflows/deploy.yml`: lint, build, typecheck and tests, then the database
 migrations and the deploy. The same run happens once a day by itself, to refresh the GitHub calendar.
 Pull requests run the checks only.

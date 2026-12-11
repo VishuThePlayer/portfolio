@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/build-admin.mjs",
+    "build": "next build && node scripts/build-csp.mjs && node scripts/build-admin.mjs",
     "start": "next start",
     "lint": "eslint",
     "deploy": "npm run build && wrangler deploy",
