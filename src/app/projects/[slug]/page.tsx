@@ -4,7 +4,10 @@ import { PageHeader } from "@/components/page-header";
 import { PrevNext } from "@/components/prev-next";
 import { ProjectCover } from "@/components/project-cover";
 import { ProjectLinks, StatusBadge } from "@/components/projects";
+import { SystemDiagram } from "@/components/system-diagram";
 import { getProject, getProjects } from "@/lib/content";
+import { isDiagramName } from "@/lib/diagram";
+import { splitAtDiagram } from "@/lib/diagram/scene";
 import { renderMarkdown } from "@/lib/markdown";
 import { Page } from "@/components/page";
 
@@ -25,7 +28,9 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const project = getProject(slug);
   if (!project) notFound();
 
-  const { html } = await renderMarkdown(project.body);
+  // A case study may place a system diagram between two of its paragraphs.
+  const { before, diagram, after } = splitAtDiagram(project.body);
+  const [lead, rest] = await Promise.all([renderMarkdown(before), renderMarkdown(after)]);
   const all = getProjects();
   const index = all.findIndex((item) => item.slug === slug);
   const neighbour = (offset: number) => {
@@ -60,7 +65,11 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       </div>
 
       {/* Built from the project's Markdown at build time; raw HTML in the source is stripped. */}
-      <article className="prose mt-10" dangerouslySetInnerHTML={{ __html: html }} />
+      <article className="mt-10">
+        <div className="prose" dangerouslySetInnerHTML={{ __html: lead.html }} />
+        {isDiagramName(diagram) && <SystemDiagram name={diagram} />}
+        {rest.html && <div className="prose" dangerouslySetInnerHTML={{ __html: rest.html }} />}
+      </article>
 
       <PrevNext previous={neighbour(-1)} next={neighbour(1)} />
     </Page>

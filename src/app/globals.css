@@ -92,6 +92,40 @@ body {
   }
 }
 
+/* System diagrams (src/components/system-diagram.tsx). The player marks a box's group "now" where
+   a flow stands and "on" where it has been, and a line's group "on"; the colours follow from that. */
+.diagram text {
+  dominant-baseline: central;
+}
+.diagram-box {
+  fill: var(--background);
+  stroke: color-mix(in oklab, var(--muted) 40%, transparent);
+  stroke-width: 1.25;
+  transition:
+    fill 0.3s,
+    stroke 0.3s;
+}
+[data-state="on"] > .diagram-box {
+  stroke: color-mix(in oklab, var(--accent) 70%, transparent);
+}
+[data-state="now"] > .diagram-box {
+  fill: color-mix(in oklab, var(--accent) 16%, var(--background));
+  stroke: var(--accent);
+}
+.diagram-edge {
+  color: color-mix(in oklab, var(--muted) 45%, transparent);
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  transition: color 0.3s;
+}
+.diagram-edge[data-state="on"] {
+  color: var(--accent);
+}
+.diagram-edge path {
+  fill: none;
+}
+
 /* Rendered Markdown (case studies and blog posts). */
 .prose {
   line-height: 1.8;

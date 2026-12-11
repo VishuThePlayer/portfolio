@@ -83,6 +83,23 @@ what screen readers read. The globe stops drawing while it is off screen or the 
 The map data (`src/lib/globe/land-dots.json`) is made from Natural Earth by `scripts/build-globe-data.mjs`;
 the comment at the top of that script says how to regenerate it.
 
+## System diagrams on project pages
+A project page can carry one animated system-design diagram; Asterick's does. It is drawn as SVG by a small
+renderer of the site's own (`src/lib/diagram/`), with no library.
+
+- **A scene is data.** `src/lib/diagram/asterick.ts` lists the boxes (placed by hand, once for wide screens
+  and once for phones), the lines between them, and the flows a visitor can follow, each step with a sentence.
+  `layout.ts` turns that into paths, arrowheads and checkpoints. `npm test` checks that no boxes overlap,
+  every step of a flow has a line to travel, and the sentences fit a phone.
+- **The drawing is built into the page**, so it is complete without JavaScript, and CSS picks the wide or the
+  narrow one. The flows are written out as text under it, which is what screen readers get.
+- **The player is a separate download** (`player.ts` and `src/components/system-diagram-controls.tsx`) that
+  only a page with a diagram fetches, when the diagram scrolls near. It lights the boxes and moves one dot
+  along the lines, and stops while the diagram is off screen or the tab is hidden. Visitors who ask for
+  reduced motion get a still diagram they can step through.
+- **Placing one:** a line reading `<!-- diagram: asterick -->` in the project's Markdown. To add another,
+  write its scene and name it in `src/lib/diagram/index.ts`.
+
 ## GitHub and coding stats
 The "On GitHub" section draws the contribution calendar. The numbers are read from GitHub while the site
 is being built and are part of the page, so a visitor's browser asks nobody for them. The deploy workflow
