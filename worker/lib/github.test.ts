@@ -5,6 +5,8 @@ import { commitChanges, PublishConflict, type Change } from "./github";
 const repository = { repo: "owner/site", branch: "main", token: "test-token" };
 const SITE = "content/seed/site.json";
 const POST = "content/seed/posts/old-post.md";
+// The ids the fake gives the first and second new blob.
+const [BLOB_1, BLOB_2] = [1, 2].map((count) => count.toString(16).padStart(40, "0"));
 
 const change = (overrides: Partial<Change> & Pick<Change, "path">): Change => ({ content: "new text", encoding: "utf8", deleted: false, baseSha: null, ...overrides });
 
@@ -32,14 +34,14 @@ describe("commitChanges", () => {
     expect(github.head()).toBe(result.commitSha);
     expect(github.commits.get(result.commitSha)).toMatchObject({ parents: ["commit-0"], message: "Update 3 content files" });
     // Everything else in the repository is untouched.
-    expect(github.files()).toEqual({ [SITE]: "blob-1", "public/media/shot.png": "blob-2", "package.json": "package-blob" });
+    expect(github.files()).toEqual({ [SITE]: BLOB_1, "public/media/shot.png": BLOB_2, "package.json": "package-blob" });
     expect([...github.blobs.values()]).toEqual([
       { content: "{}", encoding: "utf-8" },
       { content: "iVBORw==", encoding: "base64" },
     ]);
     expect(result.files).toEqual([
-      { path: SITE, before: "site-blob", after: "blob-1" },
-      { path: "public/media/shot.png", before: null, after: "blob-2" },
+      { path: SITE, before: "site-blob", after: BLOB_1 },
+      { path: "public/media/shot.png", before: null, after: BLOB_2 },
       { path: POST, before: "post-blob", after: null },
     ]);
   });

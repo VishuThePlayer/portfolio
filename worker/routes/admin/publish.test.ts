@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { DraftsResponse, PublishHistoryResponse, PublishPlan, PublishResponse } from "../../../shared/admin";
+import type { Baseline, DraftsResponse, PublishHistoryResponse, PublishPlan, PublishResponse } from "../../../shared/admin";
 import type { Env } from "../../env";
 import { fakeGitHub } from "../../test/fake-github";
 import { createTestDb, readRepoFile } from "../../test/node.mjs";
@@ -26,6 +26,19 @@ afterEach(() => vi.unstubAllGlobals());
 const save = (body: unknown, on = env) => call(on, `${ADMIN}/drafts`, { method: "PUT", headers: writeHeaders, body: JSON.stringify(body) });
 const publish = (query = "", on = env) => call(on, `${ADMIN}/publish${query}`, { method: "POST", headers: writeHeaders, body: "{}" });
 const drafts = async (on = env) => ((await (await call(on, `${ADMIN}/drafts`)).json()) as DraftsResponse).drafts;
+
+const PNG = btoa(String.fromCharCode(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4));
+const IMAGE = "public/media/shot.png";
+const MINUTE = 60_000;
+
+/** The content snapshot a build would have written: the given files, built so long after now. */
+function builtWith(files: Baseline["files"], media: Baseline["media"] = {}, builtAfterMs = -MINUTE) {
+  const snapshot: Baseline = { commit: null, builtAt: new Date(Date.now() + builtAfterMs).toISOString(), files, media, pending: [] };
+  const assets = { fetch: async (url: URL) => (url.pathname === "/_admin/content.json" ? Response.json(snapshot) : new Response("", { status: 404 })) };
+  env.ASSETS = assets as unknown as Fetcher;
+}
+const oldBuild = () => builtWith({ [SITE]: { text: "old site", sha: SITE_BLOB }, [OLD_POST]: { text: "old post", sha: OLD_POST_BLOB } });
+const baseline = async () => (await (await call(env, `${ADMIN}/baseline`)).json()) as Baseline;
 
 async function saveThreeDrafts(on = env) {
   await save({ path: SITE, content: siteJson, baseSha: SITE_BLOB }, on);
@@ -153,5 +166,73 @@ describe("publish", () => {
 
     expect((await publish()).status).toBe(200);
     expect((await drafts())[0].content).toContain('"role": "Engineer"');
+  });
+});
+
+describe("the published content between a publish and its deploy", () => {
+  it("is the build's snapshot while nothing has been published since", async () => {
+    oldBuild();
+    expect(await baseline()).toMatchObject({ files: { [SITE]: { text: "old site", sha: SITE_BLOB } }, pending: [] });
+  });
+
+  it("goes on from what was published, before any build contains it", async () => {
+    oldBuild();
+    await saveThreeDrafts();
+    await save({ path: IMAGE, content: PNG, encoding: "base64" });
+    await publish();
+
+    const published = github.files();
+    const now = await baseline();
+    expect(now.files).toEqual({ [SITE]: { text: siteJson, sha: published[SITE] }, [POST]: { text: post, sha: published[POST] } });
+    expect(now.media).toEqual({ [IMAGE]: { sha: published[IMAGE] } });
+    expect(now.pending.sort()).toEqual([OLD_POST, POST, SITE, IMAGE].sort());
+
+    // The image is not on the site yet, so the admin serves it.
+    const image = await call(env, `${ADMIN}/media?path=${encodeURIComponent(IMAGE)}`);
+    expect(image.headers.get("Content-Type")).toBe("image/png");
+
+    // A second edit starts from the published file, so publishing it again does not conflict.
+    await save({ path: SITE, content: siteJson.replace("Software Engineer", "Engineer"), baseSha: now.files[SITE].sha });
+    expect((await publish()).status).toBe(200);
+  });
+
+  it("goes back to the snapshot once a build contains the publish", async () => {
+    oldBuild();
+    await saveThreeDrafts();
+    await publish();
+
+    const published = github.files();
+    builtWith({ [SITE]: { text: siteJson, sha: published[SITE] }, [POST]: { text: post, sha: published[POST] } });
+    expect((await baseline()).pending).toEqual([]);
+    expect(await env.DB.prepare("SELECT COUNT(*) AS count FROM published_files").first()).toEqual({ count: 0 });
+  });
+
+  it("trusts a later build that differs, because the file was changed outside the admin", async () => {
+    await save({ path: SITE, content: siteJson, baseSha: SITE_BLOB });
+    await publish();
+
+    // Still the old build a minute later: the deploy is running.
+    builtWith({ [SITE]: { text: "old site", sha: SITE_BLOB } }, {}, MINUTE);
+    expect((await baseline()).pending).toEqual([SITE]);
+
+    // A build from well after the publish, with the publish reverted.
+    builtWith({ [SITE]: { text: "reverted", sha: "d".repeat(40) } }, {}, 30 * MINUTE);
+    expect(await baseline()).toMatchObject({ files: { [SITE]: { text: "reverted" } }, pending: [] });
+  });
+
+  it("moves a draft saved during the publish onto the published file", async () => {
+    await save({ path: SITE, content: siteJson, baseSha: SITE_BLOB });
+    const original = github.fetch;
+    let edited = false;
+    vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => {
+      if (!edited) {
+        edited = true;
+        await env.DB.prepare("UPDATE drafts SET updated_at = ? WHERE path = ?").bind("2099-01-01T00:00:00.000Z", SITE).run();
+      }
+      return original(...args);
+    });
+
+    await publish();
+    expect((await drafts())[0].baseSha).toBe(github.files()[SITE]);
   });
 });

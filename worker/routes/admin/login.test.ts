@@ -67,7 +67,7 @@ describe("signing in with a password", () => {
     // Not "no-referrer": that makes browsers post the form with "Origin: null", which the origin check refuses.
     expect(page.headers.get("Referrer-Policy")).toBe("same-origin");
 
-    for (const route of ["/me", "/drafts", "/assets/app.js", "/assets/content.json"]) {
+    for (const route of ["/me", "/drafts", "/assets/app.js", "/baseline"]) {
       expect((await get(route)).status).toBe(401);
     }
   });

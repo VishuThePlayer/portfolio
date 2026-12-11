@@ -19,6 +19,7 @@ export function SaveBar({ path }: { path: string }) {
   const [issues, setIssues] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const status = content.status(path);
+  const deploying = status === "published" && content.baseline.pending.includes(path);
 
   const run = async (action: () => Promise<string[] | void>) => {
     setBusy(true);
@@ -42,7 +43,7 @@ export function SaveBar({ path }: { path: string }) {
       )}
       <div className="save-actions">
         <span className={`status ${status}`} data-testid="status">
-          {statusText[status]}
+          {deploying ? "Published, live once the deploy finishes" : statusText[status]}
         </span>
         <button type="button" className="quiet" disabled={busy || status === "published"} onClick={() => run(() => content.discard(path))}>
           Discard changes

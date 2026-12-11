@@ -47,7 +47,7 @@ const filesIn = (folder) =>
         .sort()
     : [];
 
-const baseline = { commit: process.env.GITHUB_SHA ?? null, files: {}, media: {} };
+const baseline = { commit: process.env.GITHUB_SHA ?? null, builtAt: new Date().toISOString(), files: {}, media: {}, pending: [] };
 for (const path of filesIn("content/seed")) {
   // Git stores text with LF line endings (.gitattributes), whatever a Windows checkout has on disk.
   const bytes = Buffer.from(readFileSync(path, "utf8").replaceAll("\r\n", "\n"));

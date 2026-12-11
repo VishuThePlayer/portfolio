@@ -190,8 +190,11 @@ Publishing needs one more secret, a fine-grained GitHub token limited to this re
 Publish screen only shows what would be committed. The repository and branch are `GITHUB_REPO` and
 `GITHUB_BRANCH` in `wrangler.jsonc`.
 
-After a publish the admin shows the previous content until the deploy finishes and the page is reloaded,
-because it reads the published content from a snapshot made at build time.
+The site itself changes when the deploy finishes, a few minutes after a publish; the Publish screen
+follows it. The admin doesn't wait: it goes on from what was just published, so you can keep editing
+(and publish again) straight away. It reads the published content from a snapshot made at build time,
+and the Worker keeps the files of a publish in the `published_files` table until a build contains them
+(`worker/lib/baseline.ts`).
 
 `ADMIN_AUTH=access` is an alternative to the password: Cloudflare Access guards `/api/<ADMIN_SLUG>*`
 and the Worker verifies Access's signed token itself. It needs `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and

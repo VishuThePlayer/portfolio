@@ -4,8 +4,8 @@ import { contentKind, formatJsonFile, formatMarkdownFile, parseMarkdownFile } fr
 import { validateFile } from "../shared/content/validate";
 import { api, InvalidFileError } from "./api";
 
-// Everything the admin knows about the content: what is published (the baseline, from the last
-// build), which files have a saved draft, and edits typed but not saved yet. Screens read and
+// Everything the admin knows about the content: what is published (the baseline), which files
+// have a saved draft, and edits typed but not saved yet. Screens read and
 // change files through here, by repo path, and never talk to the API themselves.
 
 /** A Markdown file while it is being edited. */
@@ -40,8 +40,8 @@ type Content = {
   uploadImage: (name: string, base64: string) => Promise<string[]>;
   /** Files with edits that have not been saved as a draft. */
   unsaved: string[];
-  /** Asks the server for the drafts again, after a publish has removed some. */
-  reloadDrafts: () => Promise<void>;
+  /** Asks the server for the published content and the drafts again, after a publish has changed both. */
+  reload: () => Promise<void>;
 };
 
 const ContentContext = createContext<Content | null>(null);
@@ -197,9 +197,9 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       setHold,
       uploadImage,
       unsaved: Object.keys(edits),
-      reloadDrafts: async () => {
-        const fresh = await api.drafts();
-        setLoaded((current) => current && { ...current, drafts: Object.fromEntries(fresh.map((draft) => [draft.path, draft])) });
+      reload: async () => {
+        const [baseline, drafts] = await Promise.all([api.baseline(), api.drafts()]);
+        setLoaded((current) => current && { ...current, baseline, drafts: Object.fromEntries(drafts.map((draft) => [draft.path, draft])) });
       },
     };
   }, [loaded, edits, setDraft, dropEdit]);

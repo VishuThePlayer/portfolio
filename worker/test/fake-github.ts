@@ -29,7 +29,8 @@ export function fakeGitHub(initialFiles: Record<string, string>) {
       return json({ sha: "x", truncated: false, tree: [...tree].map(([filePath, sha]) => ({ path: filePath, type: "blob", sha })) });
     }
     if (method === "POST" && path === "blobs") {
-      const sha = `blob-${blobs.size + 1}`;
+      // Shaped like a real blob id, which the drafts API insists on.
+      const sha = (blobs.size + 1).toString(16).padStart(40, "0");
       blobs.set(sha, body as { content: string; encoding: string });
       return json({ sha }, 201);
     }

@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { Draft, PublishHistoryResponse, PublishPlan, PublishResponse } from "../../../shared/admin";
 import { validateFile } from "../../../shared/content/validate";
 import { listDrafts, recordAudit } from "../../lib/drafts";
-import { commitChanges, PublishConflict } from "../../lib/github";
+import { commitChanges, PublishConflict, type CommittedFile } from "../../lib/github";
 import type { AdminApp } from "./index";
 
 const HISTORY_LENGTH = 20;
@@ -52,18 +52,32 @@ publish.post("/", async (c) => {
 
   const repository = { repo: c.env.GITHUB_REPO, branch: c.env.GITHUB_BRANCH || "main", token: c.env.GITHUB_TOKEN };
   let commitSha: string;
+  let files: CommittedFile[];
   try {
-    ({ commitSha } = await commitChanges(repository, ready, planned.message));
+    ({ commitSha, files } = await commitChanges(repository, ready, planned.message));
   } catch (error) {
     if (error instanceof PublishConflict) return c.json({ error: error.message, paths: error.paths }, 409);
     throw error;
   }
 
   const paths = ready.map((draft) => draft.path);
-  await c.env.DB.batch([
-    c.env.DB.prepare("INSERT INTO publishes (commit_sha, paths, created_at) VALUES (?, ?, ?)").bind(commitSha, JSON.stringify(paths), new Date().toISOString()),
-    // Only the version that was published is removed: a draft saved again in the meantime stays.
-    ...ready.map((draft) => c.env.DB.prepare("DELETE FROM drafts WHERE path = ? AND updated_at = ?").bind(draft.path, draft.updatedAt)),
+  const now = new Date().toISOString();
+  const db = c.env.DB;
+  await db.batch([
+    db.prepare("INSERT INTO publishes (commit_sha, paths, created_at) VALUES (?, ?, ?)").bind(commitSha, JSON.stringify(paths), now),
+    ...ready.flatMap((draft, index) => [
+      // Kept until a build contains it, so the admin can go on from it meanwhile (see lib/baseline.ts).
+      db
+        .prepare(
+          `INSERT INTO published_files (path, content, encoding, sha, published_at) VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT (path) DO UPDATE SET content = excluded.content, encoding = excluded.encoding, sha = excluded.sha, published_at = excluded.published_at`,
+        )
+        .bind(draft.path, draft.content, draft.encoding, files[index].after, now),
+      // Only the version that was published is removed. A draft saved again in the meantime stays,
+      // and now starts from the file as it was just published.
+      db.prepare("DELETE FROM drafts WHERE path = ? AND updated_at = ?").bind(draft.path, draft.updatedAt),
+      db.prepare("UPDATE drafts SET base_sha = ? WHERE path = ?").bind(files[index].after, draft.path),
+    ]),
   ]);
   await recordAudit(c.env.DB, "publish", commitSha);
 
