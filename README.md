@@ -151,12 +151,16 @@ doesn't exist. Nothing on the site links to it or names it.
   anywhere in an hour, or thirty in a day, lock sign-in for everyone until the window passes. While
   locked, nothing is checked, so even the right password is refused. A wrong username and a wrong
   password get the same answer after the same work.
+- **Your own browser.** A browser that has signed in is remembered for 90 days with a second cookie.
+  The cookie lets nobody in. It only means that browser's attempts are counted on their own (five
+  failures in 15 minutes, thirty in a day), so someone failing on purpose can lock out strangers but
+  not you. A browser that has never signed in gets no such cookie and no extra guesses.
 - **One-time codes (optional).** With `ADMIN_TOTP_SECRET` set, signing in also needs the six-digit code
   from an authenticator app, and each code works once.
 - **Changes.** Every change must come from the admin page itself (same `Origin`, JSON, an `X-Admin`
   header) and is rate-limited.
 
-The code is in `worker/lib/auth.ts`, `login.ts` and `session.ts`, and `worker/routes/admin/`.
+The code is in `worker/lib/auth.ts`, `login.ts`, `session.ts` and `device.ts`, and `worker/routes/admin/`.
 
 ### Turning it on (once, by the owner)
 ```bash
@@ -165,13 +169,15 @@ npm run admin:credentials -- --set          # add --totp for one-time codes
 It asks for a username and a password, makes up the address and the other secrets, stores them with
 `wrangler secret put`, and prints your admin address. Without `--set` it only prints the values, for
 you to store yourself. To change the password later: `npm run admin:credentials -- --set --keep-address`
-(this also signs every browser out).
+(this also signs every browser out and forgets the remembered ones).
 
 To turn the admin off again, delete any one of the secrets, e.g. `npx wrangler secret delete ADMIN_AUTH`.
 
-If sign-in is locked and you can't wait, clear the count:
+If sign-in is locked on a browser that isn't remembered (a new one, or after clearing cookies) and you
+can't wait, clear the count:
 `npx wrangler d1 execute portfolio --remote --command "DELETE FROM login_attempts"`.
 To sign every browser out: `... --command "DELETE FROM admin_sessions"`.
+To forget every remembered browser: `... --command "DELETE FROM admin_devices"`.
 
 ### Publishing
 Content stays in git. The admin keeps unpublished edits as drafts in D1, and **Publish** turns every

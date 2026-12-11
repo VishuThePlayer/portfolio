@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { hashPassword } from "../../../shared/password";
 import { totpCode, totpStep } from "../../../shared/totp";
 import type { Env } from "../../env";
+import { DEVICE_COOKIE, DEVICE_MS } from "../../lib/device";
 import { LOGIN_LIMITS } from "../../lib/login";
 import { SESSION_COOKIE, SESSION_MS } from "../../lib/session";
 import { createTestDb } from "../../test/node.mjs";
@@ -37,17 +38,20 @@ beforeEach(() => {
   env = passwordEnv();
 });
 
-type LoginOptions = { username?: string; password?: string; code?: string; ip?: string; origin?: string | null; on?: Env };
+type LoginOptions = { username?: string; password?: string; code?: string; ip?: string; origin?: string | null; cookie?: string; on?: Env };
 
-function login({ username = USERNAME, password = PASSWORD, code, ip = "203.0.113.1", origin = SITE, on = env }: LoginOptions = {}) {
+function login({ username = USERNAME, password = PASSWORD, code, ip = "203.0.113.1", origin = SITE, cookie, on = env }: LoginOptions = {}) {
   const form = new URLSearchParams({ username, password, ...(code === undefined ? {} : { code }) });
   const headers: Record<string, string> = { "Content-Type": "application/x-www-form-urlencoded", "CF-Connecting-IP": ip };
   if (origin) headers.Origin = origin;
+  if (cookie) headers.Cookie = cookie;
   return call(on, `${ADMIN}/login`, { method: "POST", headers, body: form.toString() }, SITE);
 }
 
 /** The "name=value" part of the session cookie a successful login set. */
 const sessionOf = (response: Response) => (response.headers.get("Set-Cookie") ?? "").split(";")[0];
+/** The "name=value" part of the cookie that remembers the browser. */
+const deviceOf = (response: Response) => (response.headers.getSetCookie().find((cookie) => cookie.startsWith(`${DEVICE_COOKIE}=`)) ?? "").split(";")[0];
 const get = (path: string, cookie?: string, on = env) => call(on, `${ADMIN}${path}`, { headers: cookie ? { Cookie: cookie } : {} }, SITE);
 
 describe("signing in with a password", () => {
@@ -224,6 +228,85 @@ describe("guessing the password", () => {
     const limited = passwordEnv({ ADMIN_LIMIT: { limit: async () => ({ success: false }) } as unknown as RateLimit });
     expect((await login({ on: limited })).status).toBe(429);
     expect(await limited.DB.prepare("SELECT COUNT(*) AS count FROM login_attempts").first()).toEqual({ count: 0 });
+  });
+});
+
+describe("a browser that has signed in before", () => {
+  const { perClient, perHour, perDay } = LOGIN_LIMITS;
+  const strangersFail = async (count: number) => {
+    for (let attempt = 0; attempt < count; attempt++) await login({ password: "guess", ip: `198.51.100.${attempt}` });
+  };
+
+  it("is remembered with a cookie that scripts and other sites can't use", async () => {
+    const cookie = (await login()).headers.getSetCookie().find((each) => each.startsWith(DEVICE_COOKIE))!;
+    expect(cookie).toMatch(new RegExp(`^${DEVICE_COOKIE}=[A-Za-z0-9_-]{43}\\.[A-Za-z0-9_-]{43}; `));
+    for (const attribute of ["HttpOnly", "Secure", "SameSite=Strict", "Path=/", `Max-Age=${DEVICE_MS / 1000}`]) {
+      expect(cookie).toContain(attribute);
+    }
+    // A failed sign-in is not remembered.
+    expect((await login({ password: "wrong", ip: "203.0.113.2" })).headers.getSetCookie()).toEqual([]);
+  });
+
+  it("is not signed in by that cookie", async () => {
+    const device = deviceOf(await login());
+    expect((await get("/me", device)).status).toBe(401);
+    expect((await get("/me", device.replace(DEVICE_COOKIE, SESSION_COOKIE))).status).toBe(401);
+  });
+
+  it("can still sign in while strangers have locked sign-in for everyone else", async () => {
+    const device = deviceOf(await login());
+    await strangersFail(perHour.max);
+    expect((await login({ ip: "203.0.113.50" })).status).toBe(429);
+
+    const response = await login({ cookie: device });
+    expect(response.status).toBe(303);
+    // Already remembered, so no second cookie.
+    expect(deviceOf(response)).toBe("");
+    // Its sign-in clears nothing of the strangers' count.
+    expect((await login({ ip: "203.0.113.50" })).status).toBe(429);
+  });
+
+  it("is not locked out by failures from its own address", async () => {
+    const device = deviceOf(await login());
+    for (let attempt = 0; attempt < perClient.max; attempt++) await login({ password: "guess" });
+    expect((await login()).status).toBe(429);
+    expect((await login({ cookie: device })).status).toBe(303);
+  });
+
+  it("gets no more guesses than anyone else, whatever address they come from", async () => {
+    const device = deviceOf(await login());
+    for (let attempt = 0; attempt < perClient.max; attempt++) {
+      expect((await login({ password: `guess-${attempt}`, cookie: device, ip: `198.51.100.${attempt}` })).status).toBe(401);
+    }
+    expect((await login({ cookie: device })).status).toBe(429);
+    // Its failures are its own: strangers still have their full count.
+    expect((await login({ ip: "203.0.113.9" })).status).toBe(303);
+  });
+
+  it("is capped per day however slowly its guesses come", async () => {
+    const device = deviceOf(await login());
+    const { device: stored } = (await env.DB.prepare("SELECT id_hash AS device FROM admin_devices").first<{ device: string }>())!;
+    const insert = env.DB.prepare("INSERT INTO login_attempts (at, client, device) VALUES (?, ?, ?)");
+    for (let attempt = 0; attempt < perDay.max; attempt++) {
+      await insert.bind(Date.now() - perHour.windowMs - attempt * 60_000, `client-${attempt}`, stored).run();
+    }
+    expect((await login({ cookie: device })).status).toBe(429);
+  });
+
+  it("counts as a stranger with a forged, foreign or expired cookie", async () => {
+    const device = deviceOf(await login());
+    const [name, value] = device.split("=");
+    const [id, signature] = value.split(".");
+    const session = sessionOf(await login({ cookie: device }));
+    await strangersFail(perHour.max);
+
+    const flipped = signature.slice(0, -1) + (signature.endsWith("A") ? "B" : "A");
+    // The last one is a real session cookie under the device cookie's name.
+    for (const cookie of [`${name}=${id}.${flipped}`, `${name}=${id}`, `${name}=${session.split("=")[1]}`]) {
+      expect((await login({ cookie })).status).toBe(429);
+    }
+    await env.DB.prepare("UPDATE admin_devices SET expires_at = ?").bind(Date.now() - 1).run();
+    expect((await login({ cookie: device })).status).toBe(429);
   });
 });
 

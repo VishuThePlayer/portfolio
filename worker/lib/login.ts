@@ -7,9 +7,13 @@ import { matchTotp } from "../../shared/totp";
 //   - 5 failures from one address in 15 minutes locks that address out;
 //   - 10 failures from anywhere in an hour, or 30 in a day, locks sign-in for everyone.
 //
-// At 30 guesses a day, trying even the thousand most common passwords takes over a month. The
-// cost is that someone who knows the admin's address can keep the owner locked out by failing on
-// purpose; the README says how the owner clears the lock.
+// At 30 guesses a day, trying even the thousand most common passwords takes over a month.
+//
+// Someone who knows the admin's address could use the second rule to keep the owner out by failing
+// on purpose. So a browser that has signed in before (device.ts) is counted on its own: 5 failures
+// in 15 minutes, or 30 in a day, lock that browser, and nobody else's failures count against it.
+// A browser is remembered only after signing in, so everyone else has exactly the limits above.
+// From a new browser the owner can still be locked out; the README says how to clear the lock.
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -28,26 +32,35 @@ export const clientKey = async (secret: string, ip: string): Promise<string> => 
 /**
  * Counts an attempt before its password is checked, and returns false when the limits are
  * already reached. The check and the count are one SQL statement, so requests sent at the same
- * moment cannot all slip under the limit.
+ * moment cannot all slip under the limit. `device` is the remembered browser the attempt comes
+ * from, or null.
  */
-export async function reserveAttempt(db: D1Database, client: string, now = Date.now()): Promise<boolean> {
+export async function reserveAttempt(db: D1Database, client: string, device: string | null, now = Date.now()): Promise<boolean> {
   const { perClient, perHour, perDay } = LOGIN_LIMITS;
-  const result = await db
-    .prepare(
-      `INSERT INTO login_attempts (at, client)
-       SELECT ?1, ?2
-       WHERE (SELECT COUNT(*) FROM login_attempts WHERE client = ?2 AND at > ?3) < ?4
-         AND (SELECT COUNT(*) FROM login_attempts WHERE at > ?5) < ?6
-         AND (SELECT COUNT(*) FROM login_attempts WHERE at > ?7) < ?8`,
-    )
-    .bind(now, client, now - perClient.windowMs, perClient.max, now - perHour.windowMs, perHour.max, now - perDay.windowMs, perDay.max)
-    .run();
-  return result.meta.changes === 1;
+  const attempt = device
+    ? db
+        .prepare(
+          `INSERT INTO login_attempts (at, client, device)
+           SELECT ?1, ?2, ?3
+           WHERE (SELECT COUNT(*) FROM login_attempts WHERE device = ?3 AND at > ?4) < ?5
+             AND (SELECT COUNT(*) FROM login_attempts WHERE device = ?3 AND at > ?6) < ?7`,
+        )
+        .bind(now, client, device, now - perClient.windowMs, perClient.max, now - perDay.windowMs, perDay.max)
+    : db
+        .prepare(
+          `INSERT INTO login_attempts (at, client)
+           SELECT ?1, ?2
+           WHERE (SELECT COUNT(*) FROM login_attempts WHERE device IS NULL AND client = ?2 AND at > ?3) < ?4
+             AND (SELECT COUNT(*) FROM login_attempts WHERE device IS NULL AND at > ?5) < ?6
+             AND (SELECT COUNT(*) FROM login_attempts WHERE device IS NULL AND at > ?7) < ?8`,
+        )
+        .bind(now, client, now - perClient.windowMs, perClient.max, now - perHour.windowMs, perHour.max, now - perDay.windowMs, perDay.max);
+  return (await attempt.run()).meta.changes === 1;
 }
 
-/** After a successful sign-in, this address's earlier slips no longer count against anyone. */
-export async function forgetAttempts(db: D1Database, client: string): Promise<void> {
-  await db.prepare("DELETE FROM login_attempts WHERE client = ?").bind(client).run();
+/** After a successful sign-in, the earlier slips of this address and this browser no longer count against anyone. */
+export async function forgetAttempts(db: D1Database, client: string, device: string | null): Promise<void> {
+  await db.prepare("DELETE FROM login_attempts WHERE (device IS NULL AND client = ?1) OR device = ?2").bind(client, device).run();
 }
 
 export async function pruneAttempts(db: D1Database, now = Date.now()): Promise<void> {
