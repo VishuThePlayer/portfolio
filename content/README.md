@@ -27,6 +27,12 @@ as drafts in the database, and publishing writes them here in one commit.
 - `about`: wrap a key word or phrase in double brackets, e.g. `[[paying customers]]`, to underline it and
   show a coloured selection box on hover. Keep it to a few per paragraph.
 
+## A project's system diagram
+
+A line of its own reading `<!-- diagram: asterick -->` in a project's Markdown puts that diagram there on
+the project's page. The diagrams are code, in `src/lib/diagram/` (see the main README); the line only says
+where one goes. Everywhere else, the admin's preview included, the line is not shown.
+
 ## Writing a post
 
 1. Create a Markdown file in `content/drafts/`, e.g. `content/drafts/kafka-alerts.md`. It shows up
