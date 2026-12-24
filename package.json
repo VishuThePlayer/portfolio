@@ -17,13 +17,13 @@
     "admin:apply-drafts": "node --no-warnings scripts/apply-drafts.mjs"
   },
   "dependencies": {
-    "@shikijs/rehype": "^4.6.1",
+    "@shikijs/rehype": "^4.7.0",
     "cmdk": "^1.1.1",
-    "hono": "^5.0.0",
+    "hono": "^5.0.4",
     "jose": "^6.3.1",
-    "lucide-react": "^1.89.0",
-    "motion": "^15.0.2",
-    "next": "16.5.1",
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
+    "next": "16.5.3",
     "next-themes": "^0.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -34,14 +34,14 @@
     "remark-rehype": "^11.1.2",
     "server-only": "^0.0.1",
     "shiki": "^4.6.1",
-    "simple-icons": "^16.40.0",
+    "simple-icons": "^16.41.0",
     "unified": "^11.0.5",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261208.1",
-    "@fontsource/fraunces": "^5.3.1",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@fontsource/fraunces": "^5.3.2",
     "@fontsource/geist-mono": "^5.3.1",
     "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "^24.19.4",
@@ -49,10 +49,10 @@
     "@types/react-dom": "^19",
     "esbuild": "^0.28.2",
     "eslint": "^10",
-    "eslint-config-next": "16.5.1",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.5",
     "typescript": "^5",
     "vitest": "^5.1.2",
-    "wrangler": "^4.172.1"
+    "wrangler": "^4.176.2"
   }
 }
